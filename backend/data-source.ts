@@ -6,6 +6,8 @@ import { Media } from './src/media/entities/media.entity.js';
 import { User } from './src/users/entities/user.entity.js';
 import { Product } from './src/products/entities/product.entity.js';
 import { ProductTranslation } from './src/products/entities/product-translation.entity.js';
+import { News } from './src/news/entities/news.entity.js';
+import { NewsTranslation } from './src/news/entities/news-translation.entity.js';
 
 export default new DataSource({
   type: 'postgres',
@@ -16,6 +18,8 @@ export default new DataSource({
     Media,
     Product,
     ProductTranslation,
+    News,
+    NewsTranslation,
   ],
 
   migrations: ['migrations/*.ts'],
