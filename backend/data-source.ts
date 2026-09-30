@@ -4,6 +4,8 @@ import { DataSource } from 'typeorm';
 
 import { Media } from './src/media/entities/media.entity.js';
 import { User } from './src/users/entities/user.entity.js';
+import { Product } from './src/products/entities/product.entity.js';
+import { ProductTranslation } from './src/products/entities/product-translation.entity.js';
 
 export default new DataSource({
   type: 'postgres',
@@ -12,6 +14,8 @@ export default new DataSource({
   entities: [
     User,
     Media,
+    Product,
+    ProductTranslation,
   ],
 
   migrations: ['migrations/*.ts'],
