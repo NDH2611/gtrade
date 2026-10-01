@@ -24,7 +24,7 @@ export default new DataSource({
     Lead,
   ],
 
-  migrations: ['migrations/*.ts'],
+  migrations: ['src/migrations/*.ts'],
 
   synchronize: false,
 });
