@@ -23,25 +23,49 @@ export class Lead {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column({
+    type: 'varchar',
+    length: 150,
+  })
   name: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({
+    type: 'varchar',
+    length: 200,
+    nullable: true,
+  })
   company: string | null;
 
-  @Column()
+  @Column({
+    type: 'varchar',
+    length: 255,
+  })
   email: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({
+    type: 'varchar',
+    length: 50,
+    nullable: true,
+  })
   phone: string | null;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({
+    type: 'varchar',
+    length: 100,
+    nullable: true,
+  })
   country: string | null;
 
-  @Column({ type: 'text', nullable: true })
-  message: string | null;
+  @Column({
+    type: 'text',
+  })
+  message: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({
+    type: 'varchar',
+    length: 100,
+    nullable: true,
+  })
   source: string | null;
 
   @ManyToOne(() => Product, {
@@ -51,7 +75,10 @@ export class Lead {
   @JoinColumn({ name: 'productId' })
   product: Product | null;
 
-  @Column({ type: 'uuid', nullable: true })
+  @Column({
+    type: 'uuid',
+    nullable: true,
+  })
   productId: string | null;
 
   @Column({
