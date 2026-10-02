@@ -51,6 +51,15 @@ export class ProductTranslation {
   @Column({ type: 'text' })
   description: string;
 
+  @Column({ type: 'jsonb', default: {} })
+  specifications: Record<string, string>;
+
+  @Column({ type: 'jsonb', default: [] })
+  applications: string[];
+
+  @Column({ type: 'jsonb', default: [] })
+  features: string[];
+
   @Column({ type: 'varchar', nullable: true })
   seoTitle: string | null;
 

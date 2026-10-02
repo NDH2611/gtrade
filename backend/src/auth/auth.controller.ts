@@ -13,6 +13,10 @@ import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 
+import { Roles } from './decorators/roles.decorator.js';
+import { RolesGuard } from './guards/roles.guard.js';
+import { UserRole } from '../users/entities/user.entity.js';
+
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -59,7 +63,12 @@ export class AuthController {
   }
 
   @Get('me')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(
+    UserRole.EDITOR,
+    UserRole.ADMIN,
+    UserRole.SUPER_ADMIN,
+  )
   me(@Req() request: Request) {
     return request.user;
   }
