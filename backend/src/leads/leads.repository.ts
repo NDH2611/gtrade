@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { Lead } from './entities/lead.entity.js';
+import { Lead, LeadStatus } from './entities/lead.entity.js';
 
 @Injectable()
 export class LeadsRepository {
@@ -24,6 +24,16 @@ export class LeadsRepository {
       where: { id },
       relations: {
         product: true,
+      },
+    });
+  }
+  findAll(): Promise<Lead[]> {
+    return this.repository.find({
+      relations: {
+        product: true,
+      },
+      order: {
+        createdAt: 'DESC',
       },
     });
   }

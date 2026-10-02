@@ -12,6 +12,8 @@ import { CreateLeadDto } from './dto/create-lead.dto.js';
 
 import { Product } from '../products/entities/product.entity.js';
 
+import { LeadStatus } from './entities/lead.entity.js';
+
 @Injectable()
 export class LeadsService {
   constructor(
@@ -59,5 +61,23 @@ export class LeadsService {
     }
 
     return lead;
+  }
+  async findAll(): Promise<Lead[]> {
+    return this.leadsRepository.findAll();
+  }
+
+  async updateStatus(
+    id: string,
+    status: LeadStatus,
+  ): Promise<Lead> {
+    const lead = await this.leadsRepository.findById(id);
+
+    if (!lead) {
+      throw new NotFoundException('Lead not found');
+    }
+
+    lead.status = status;
+
+    return this.leadsRepository.save(lead);
   }
 }
