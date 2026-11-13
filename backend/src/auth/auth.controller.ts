@@ -16,6 +16,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { Roles } from './decorators/roles.decorator.js';
 import { RolesGuard } from './guards/roles.guard.js';
 import { UserRole } from '../users/entities/user.entity.js';
+import { ThrottlerGuard } from '@nestjs/throttler';
 
 @Controller('auth')
 export class AuthController {
@@ -24,6 +25,7 @@ export class AuthController {
   ) {}
 
   @Post('login')
+  @UseGuards(ThrottlerGuard)
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) response: Response,
@@ -55,7 +57,12 @@ export class AuthController {
   logout(
     @Res({ passthrough: true }) response: Response,
   ) {
-    response.clearCookie('access_token');
+    response.clearCookie('access_token', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+    });
 
     return {
       message: 'Logged out successfully',
