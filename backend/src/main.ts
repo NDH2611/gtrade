@@ -1,16 +1,31 @@
+
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 
 import { AppModule } from './app.module.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(
+    AppModule,
+  );
 
   app.setGlobalPrefix('api/v1');
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: {
+        policy: 'cross-origin',
+      },
+    }),
+  );
+
   app.use(cookieParser());
 
   app.enableCors({
@@ -27,6 +42,15 @@ async function bootstrap() {
       transform: true,
     }),
   );
+
+  // Create upload directory if it does not exist.
+  const uploadDir = join(process.cwd(), 'uploads');
+  await mkdir(uploadDir, { recursive: true });
+
+  // Serve uploaded files publicly.
+  app.useStaticAssets(uploadDir, {
+    prefix: '/uploads/',
+  });
 
   await app.listen(process.env.PORT ?? 3001);
 }

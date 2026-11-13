@@ -57,6 +57,12 @@ export class LeadsController {
   }
   
   @Get(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(
+    UserRole.ADMIN,
+    UserRole.SUPER_ADMIN,
+    UserRole.EDITOR,
+  )
   findById(
     @Param('id', ParseUUIDPipe) id: string,
   ) {

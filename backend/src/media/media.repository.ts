@@ -19,25 +19,33 @@ export class MediaRepository {
     return this.repository.save(media);
   }
 
+  
   findById(id: string): Promise<Media | null> {
-    return this.repository.findOne({
-      where: { id },
-      relations: {
-        uploadedBy: true,
-      },
-    });
+    return this.repository
+      .createQueryBuilder('media')
+      .leftJoin('media.uploadedBy', 'uploadedBy')
+      .addSelect([
+        'uploadedBy.id',
+        'uploadedBy.email',
+        'uploadedBy.role',
+      ])
+      .where('media.id = :id', { id })
+      .getOne();
   }
 
   findAll(): Promise<Media[]> {
-    return this.repository.find({
-      relations: {
-        uploadedBy: true,
-      },
-      order: {
-        createdAt: 'DESC',
-      },
-    });
+    return this.repository
+      .createQueryBuilder('media')
+      .leftJoin('media.uploadedBy', 'uploadedBy')
+      .addSelect([
+        'uploadedBy.id',
+        'uploadedBy.email',
+        'uploadedBy.role',
+      ])
+      .orderBy('media.createdAt', 'DESC')
+      .getMany();
   }
+
 
   delete(id: string): Promise<void> {
     return this.repository.delete(id).then(() => undefined);
