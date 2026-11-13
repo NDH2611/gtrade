@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -6,13 +7,17 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { Lead } from './entities/lead.entity.js';
+import {
+  Lead,
+  LeadStatus,
+} from './entities/lead.entity.js';
 import { LeadsRepository } from './leads.repository.js';
 import { CreateLeadDto } from './dto/create-lead.dto.js';
 
-import { Product } from '../products/entities/product.entity.js';
-
-import { LeadStatus } from './entities/lead.entity.js';
+import {
+  Product,
+  ProductStatus,
+} from '../products/entities/product.entity.js';
 
 @Injectable()
 export class LeadsService {
@@ -23,7 +28,12 @@ export class LeadsService {
     private readonly productRepository: Repository<Product>,
   ) {}
 
-  async create(dto: CreateLeadDto): Promise<Lead> {
+  async create(
+    dto: CreateLeadDto,
+  ): Promise<{ message: string }> {
+    if (dto.website) {
+      throw new BadRequestException('Invalid submission');
+    }
     let product: Product | null = null;
 
     if (dto.productId) {
@@ -33,7 +43,10 @@ export class LeadsService {
         },
       });
 
-      if (!product) {
+      if (
+        !product ||
+        product.status !== ProductStatus.PUBLISHED
+      ) {
         throw new NotFoundException('Product not found');
       }
     }
@@ -50,7 +63,11 @@ export class LeadsService {
       product,
     });
 
-    return this.leadsRepository.save(lead);
+    await this.leadsRepository.save(lead);
+
+    return {
+      message: 'Your request has been submitted successfully',
+    };
   }
 
   async findById(id: string): Promise<Lead> {

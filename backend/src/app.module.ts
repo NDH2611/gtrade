@@ -8,7 +8,7 @@ import { ProductsModule } from './products/products.module.js';
 import { NewsModule } from './news/news.module.js';
 import { LeadsModule } from './leads/leads.module.js';
 import { AuthModule } from './auth/auth.module.js';
-
+import { ThrottlerModule } from '@nestjs/throttler';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -24,6 +24,13 @@ import { AuthModule } from './auth/auth.module.js';
         synchronize: false,
       }),
     }),
+
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 10,
+      },
+    ]),
 
     HealthModule,
     MediaModule,

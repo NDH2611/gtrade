@@ -1,5 +1,6 @@
 import {
   IsEmail,
+  IsEmpty,
   IsOptional,
   IsString,
   IsUUID,
@@ -45,4 +46,10 @@ export class CreateLeadDto {
   @IsString()
   @MaxLength(100)
   source?: string;
+
+  @IsOptional()
+  @IsEmpty({
+    message: 'Invalid submission',
+  })
+  website?: string;
 }
