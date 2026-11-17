@@ -1,4 +1,3 @@
-
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -44,30 +43,51 @@ async function bootstrap() {
     credentials: true,
   });
 
+  const unsafeMethods = new Set([
+    'POST',
+    'PUT',
+    'PATCH',
+    'DELETE',
+  ]);
+
   app.use(
     (req: Request, _res: Response, next: NextFunction) => {
-      const unsafeMethods = [
-        'POST',
-        'PUT',
-        'PATCH',
-        'DELETE',
-      ];
+      if (
+        !unsafeMethods.has(req.method) ||
+        !req.cookies?.access_token
+      ) {
+        return next();
+      }
 
-      const hasAuthCookie = Boolean(
-        req.cookies?.access_token,
-      );
+      const origin = req.headers.origin;
 
-      if (unsafeMethods.includes(req.method) && hasAuthCookie) {
-        const origin = req.headers.origin;
-
-        if (origin && !allowedOrigins.includes(origin)) {
+      if (origin) {
+        if (!allowedOrigins.includes(origin)) {
           return next(
             new ForbiddenException('Invalid request origin'),
           );
         }
+
+        return next();
       }
 
-      next();
+      const referer = req.headers.referer;
+
+      if (referer) {
+        try {
+          const refererOrigin = new URL(referer).origin;
+
+          if (allowedOrigins.includes(refererOrigin)) {
+            return next();
+          }
+        } catch {
+          // Invalid Referer
+        }
+      }
+
+      return next(
+        new ForbiddenException('Invalid request origin'),
+      );
     },
   );
 
