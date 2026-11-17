@@ -1,18 +1,57 @@
+
 import { Test, TestingModule } from '@nestjs/testing';
-import { UsersService } from './users.service';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import { vi, describe, it, expect, beforeEach } from 'vitest';
+
+import { UsersService } from './users.service.js';
+import { User } from './entities/user.entity.js';
 
 describe('UsersService', () => {
   let service: UsersService;
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [UsersService],
-    }).compile();
+  const repository = {
+    findOne: vi.fn(),
+  };
 
-    service = module.get<UsersService>(UsersService);
+  beforeEach(async () => {
+    vi.clearAllMocks();
+
+    const module: TestingModule =
+      await Test.createTestingModule({
+        providers: [
+          UsersService,
+          {
+            provide: getRepositoryToken(User),
+            useValue: repository,
+          },
+        ],
+      }).compile();
+
+    service = module.get(UsersService);
   });
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+
+  it('finds user by email', async () => {
+    const user = { id: '1', email: 'test@example.com' };
+    repository.findOne.mockResolvedValue(user);
+
+    await expect(
+      service.findByEmail(user.email),
+    ).resolves.toEqual(user);
+
+    expect(repository.findOne).toHaveBeenCalledWith({
+      where: { email: user.email },
+    });
+  });
+
+  it('returns null when user does not exist', async () => {
+    repository.findOne.mockResolvedValue(null);
+
+    await expect(
+      service.findById('missing-id'),
+    ).resolves.toBeNull();
   });
 });
