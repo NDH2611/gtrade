@@ -1,13 +1,19 @@
+
 import {
+  IsArray,
   IsBoolean,
   IsEnum,
   IsInt,
+  IsObject,
   IsOptional,
   IsString,
   IsUUID,
   Min,
 } from 'class-validator';
+
 import { ProductStatus } from '../entities/product.entity.js';
+import { ProductLocale } from '../entities/product-translation.entity.js';
+import { IsStringRecord } from './create-product.dto.js';
 
 export class UpdateProductDto {
   @IsOptional()
@@ -28,8 +34,8 @@ export class UpdateProductDto {
   sortOrder?: number;
 
   @IsOptional()
-  @IsString()
-  locale?: string;
+  @IsEnum(ProductLocale)
+  locale?: ProductLocale;
 
   @IsOptional()
   @IsString()
@@ -48,12 +54,18 @@ export class UpdateProductDto {
   description?: string;
 
   @IsOptional()
+  @IsObject()
+  @IsStringRecord()
   specifications?: Record<string, string>;
 
   @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
   applications?: string[];
 
   @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
   features?: string[];
 
   @IsOptional()

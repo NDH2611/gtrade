@@ -1,4 +1,8 @@
+
 import {
+  ArrayMinSize,
+  ArrayUnique,
+  IsArray,
   IsBoolean,
   IsDateString,
   IsEnum,
@@ -8,6 +12,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+
 import { NewsStatus } from '../entities/news.entity.js';
 import { NewsLocale } from '../entities/news-translation.entity.js';
 
@@ -53,6 +58,11 @@ export class CreateNewsDto {
   @IsDateString()
   publishedAt?: string;
 
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayUnique(
+    (item: NewsTranslationDto) => item?.locale,
+  )
   @ValidateNested({ each: true })
   @Type(() => NewsTranslationDto)
   translations: NewsTranslationDto[];

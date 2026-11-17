@@ -7,6 +7,7 @@ import {
   IsUUID,
 } from 'class-validator';
 import { NewsStatus } from '../entities/news.entity.js';
+import { NewsLocale } from '../entities/news-translation.entity.js';
 
 export class UpdateNewsDto {
   @IsOptional()
@@ -26,8 +27,8 @@ export class UpdateNewsDto {
   publishedAt?: string | null;
 
   @IsOptional()
-  @IsString()
-  locale?: string;
+  @IsEnum(NewsLocale)
+  locale?: NewsLocale;
 
   @IsOptional()
   @IsString()
