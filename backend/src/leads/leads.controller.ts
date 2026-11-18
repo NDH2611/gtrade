@@ -6,12 +6,11 @@ import {
   ParseUUIDPipe,
   Post,
   Patch,
+  UseGuards,
 } from '@nestjs/common';
 
 import { LeadsService } from './leads.service.js';
 import { CreateLeadDto } from './dto/create-lead.dto.js';
-
-import { UseGuards } from '@nestjs/common';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
@@ -20,6 +19,8 @@ import { UserRole } from '../users/entities/user.entity.js';
 
 import { UpdateLeadStatusDto } from './dto/update-lead-status.dto.js';
 
+import { ThrottlerGuard } from '@nestjs/throttler';
+
 @Controller('leads')
 export class LeadsController {
   constructor(
@@ -27,6 +28,7 @@ export class LeadsController {
   ) {}
 
   @Post()
+  @UseGuards(ThrottlerGuard)
   create(@Body() dto: CreateLeadDto) {
     return this.leadsService.create(dto);
   }
@@ -57,6 +59,12 @@ export class LeadsController {
   }
   
   @Get(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(
+    UserRole.ADMIN,
+    UserRole.SUPER_ADMIN,
+    UserRole.EDITOR,
+  )
   findById(
     @Param('id', ParseUUIDPipe) id: string,
   ) {

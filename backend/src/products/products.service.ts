@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 
 import {
   Product,
@@ -27,6 +27,8 @@ export class ProductsService {
 
     @InjectRepository(ProductTranslation)
     private readonly translationsRepository: Repository<ProductTranslation>,
+
+    private readonly dataSource: DataSource,
   ) {}
 
   async findAll(locale: ProductLocale = ProductLocale.VI) {
@@ -136,106 +138,132 @@ export class ProductsService {
   }
 
   async create(dto: CreateProductDto) {
-    if (!dto.translations?.length) {
-      throw new BadRequestException('At least one translation is required');
-    }
+    const productId = await this.dataSource.transaction(
+      async (manager) => {
+        const product = manager.create(Product, {
+          coverMediaId: dto.coverMediaId ?? null,
+          status: dto.status ?? ProductStatus.DRAFT,
+          featured: dto.featured ?? false,
+          sortOrder: dto.sortOrder ?? 0,
+        });
 
-    const product = this.productsRepository.create({
-      coverMediaId: dto.coverMediaId ?? null,
-      status: dto.status ?? ProductStatus.DRAFT,
-      featured: dto.featured ?? false,
-      sortOrder: dto.sortOrder ?? 0,
-    });
+        const savedProduct = await manager.save(product);
 
-    const savedProduct =
-      await this.productsRepository.save(product);
+        const translations = dto.translations.map((item) =>
+          manager.create(ProductTranslation, {
+            productId: savedProduct.id,
+            locale: item.locale,
+            name: item.name,
+            slug: item.slug,
+            shortDescription: item.shortDescription,
+            description: item.description,
+            specifications: item.specifications ?? {},
+            applications: item.applications ?? [],
+            features: item.features ?? [],
+            seoTitle: item.seoTitle ?? null,
+            seoDescription: item.seoDescription ?? null,
+          }),
+        );
 
-    const translations = dto.translations.map((translation) =>
-      this.translationsRepository.create({
-        productId: savedProduct.id,
-        locale: translation.locale,
-        name: translation.name,
-        slug: translation.slug,
-        shortDescription: translation.shortDescription,
-        description: translation.description,
-        specifications: translation.specifications ?? {},
-        applications: translation.applications ?? [],
-        features: translation.features ?? [],
-        seoTitle: translation.seoTitle ?? null,
-        seoDescription: translation.seoDescription ?? null,
-      }),
+        await manager.save(translations);
+
+        return savedProduct.id;
+      },
     );
 
-    await this.translationsRepository.save(translations);
-
-    return this.findAdminById(savedProduct.id);
+    return this.findAdminById(productId);
   }
 
   async update(id: string, dto: UpdateProductDto) {
-    const product = await this.productsRepository.findOne({
-      where: { id },
-    });
-
-    if (!product) {
-      throw new NotFoundException('PRODUCT_NOT_FOUND');
-    }
-
-    if (dto.coverMediaId !== undefined) {
-      product.coverMediaId = dto.coverMediaId;
-    }
-
-    if (dto.status !== undefined) {
-      product.status = dto.status;
-    }
-
-    if (dto.featured !== undefined) {
-      product.featured = dto.featured;
-    }
-
-    if (dto.sortOrder !== undefined) {
-      product.sortOrder = dto.sortOrder;
-    }
-
-    await this.productsRepository.save(product);
-
-    if (dto.locale) {
-      const translation = await this.translationsRepository.findOne({
-        where: {
-          productId: id,
-          locale: dto.locale as ProductLocale,
-        },
+    await this.dataSource.transaction(async (manager) => {
+      const product = await manager.findOne(Product, {
+        where: { id },
       });
 
-      if (!translation) {
-        throw new NotFoundException('PRODUCT_TRANSLATION_NOT_FOUND');
+      if (!product) {
+        throw new NotFoundException('PRODUCT_NOT_FOUND');
       }
 
-      if (dto.name !== undefined) translation.name = dto.name;
-      if (dto.slug !== undefined) translation.slug = dto.slug;
-      if (dto.shortDescription !== undefined) {
-        translation.shortDescription = dto.shortDescription;
-      }
-      if (dto.description !== undefined) {
-        translation.description = dto.description;
-      }
-      if (dto.specifications !== undefined) {
-        translation.specifications = dto.specifications;
-      }
-      if (dto.applications !== undefined) {
-        translation.applications = dto.applications;
-      }
-      if (dto.features !== undefined) {
-        translation.features = dto.features;
-      }
-      if (dto.seoTitle !== undefined) {
-        translation.seoTitle = dto.seoTitle;
-      }
-      if (dto.seoDescription !== undefined) {
-        translation.seoDescription = dto.seoDescription;
+      if (dto.coverMediaId !== undefined) {
+        product.coverMediaId = dto.coverMediaId;
       }
 
-      await this.translationsRepository.save(translation);
-    }
+      if (dto.status !== undefined) {
+        product.status = dto.status;
+      }
+
+      if (dto.featured !== undefined) {
+        product.featured = dto.featured;
+      }
+
+      if (dto.sortOrder !== undefined) {
+        product.sortOrder = dto.sortOrder;
+      }
+
+      if (dto.locale !== undefined) {
+        const translation = await manager.findOne(
+          ProductTranslation,
+          {
+            where: {
+              productId: id,
+              locale: dto.locale,
+            },
+          },
+        );
+
+        if (!translation) {
+          throw new NotFoundException(
+            'PRODUCT_TRANSLATION_NOT_FOUND',
+          );
+        }
+
+        if (dto.name !== undefined) translation.name = dto.name;
+        if (dto.slug !== undefined) translation.slug = dto.slug;
+        if (dto.shortDescription !== undefined) {
+          translation.shortDescription = dto.shortDescription;
+        }
+        if (dto.description !== undefined) {
+          translation.description = dto.description;
+        }
+        if (dto.specifications !== undefined) {
+          translation.specifications = dto.specifications;
+        }
+        if (dto.applications !== undefined) {
+          translation.applications = dto.applications;
+        }
+        if (dto.features !== undefined) {
+          translation.features = dto.features;
+        }
+        if (dto.seoTitle !== undefined) {
+          translation.seoTitle = dto.seoTitle;
+        }
+        if (dto.seoDescription !== undefined) {
+          translation.seoDescription = dto.seoDescription;
+        }
+
+        await manager.save(translation);
+      } else {
+        const hasTranslationFields = [
+          dto.name,
+          dto.slug,
+          dto.shortDescription,
+          dto.description,
+          dto.specifications,
+          dto.applications,
+          dto.features,
+          dto.seoTitle,
+          dto.seoDescription,
+        ].some((value) => value !== undefined);
+
+        if (hasTranslationFields) {
+          throw new BadRequestException(
+            'locale is required when updating translation',
+          );
+        }
+      }
+
+      await manager.save(product);
+    });
 
     return this.findAdminById(id);
   }
@@ -257,38 +285,46 @@ export class ProductsService {
   }
 
   async incrementView(id: string) {
-    await this.productsRepository.increment(
-      { id },
+    const result = await this.productsRepository.increment(
+      { id, status: ProductStatus.PUBLISHED },
       'viewCount',
       1,
     );
 
-    return {
-      message: 'View counted',
-    };
+    if (!result.affected) {
+      throw new NotFoundException('PRODUCT_NOT_FOUND');
+    }
+
+    return { message: 'View counted' };
   }
 
   async incrementClick(id: string) {
-    await this.productsRepository.increment(
-      { id },
+    const result = await this.productsRepository.increment(
+      { id, status: ProductStatus.PUBLISHED },
       'clickCount',
       1,
     );
 
-    return {
-      message: 'Click counted',
-    };
+    if (!result.affected) {
+      throw new NotFoundException('PRODUCT_NOT_FOUND');
+    }
+
+    return { message: 'Click counted' };
   }
 
   async incrementLike(id: string) {
-    await this.productsRepository.increment(
-      { id },
+    const result = await this.productsRepository.increment(
+      { id, status: ProductStatus.PUBLISHED },
       'likeCount',
       1,
     );
 
+    if (!result.affected) {
+      throw new NotFoundException('PRODUCT_NOT_FOUND');
+    }
+
     const product = await this.productsRepository.findOne({
-      where: { id },
+      where: { id, status: ProductStatus.PUBLISHED },
     });
 
     return {

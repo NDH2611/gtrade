@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 
 import {
   News,
@@ -27,6 +27,8 @@ export class NewsService {
 
     @InjectRepository(NewsTranslation)
     private readonly translationsRepository: Repository<NewsTranslation>,
+
+    private readonly dataSource: DataSource,
   ) {}
 
   // =========================
@@ -153,20 +155,20 @@ export class NewsService {
       );
     }
 
-    const news = this.newsRepository.create({
-      coverMediaId: dto.coverMediaId ?? null,
-      status: dto.status ?? NewsStatus.DRAFT,
-      featured: dto.featured ?? false,
-      publishedAt: dto.publishedAt
-        ? new Date(dto.publishedAt)
-        : null,
-    });
+    const id = await this.dataSource.transaction(async (manager) => {
+      const news = manager.create(News, {
+        coverMediaId: dto.coverMediaId ?? null,
+        status: dto.status ?? NewsStatus.DRAFT,
+        featured: dto.featured ?? false,
+        publishedAt: dto.publishedAt
+          ? new Date(dto.publishedAt)
+          : null,
+      });
 
-    const savedNews = await this.newsRepository.save(news);
+      const savedNews = await manager.save(News, news);
 
-    const translations = dto.translations.map(
-      (translation) =>
-        this.translationsRepository.create({
+      const translations = dto.translations.map((translation) =>
+        manager.create(NewsTranslation, {
           newsId: savedNews.id,
           locale: translation.locale,
           title: translation.title,
@@ -174,95 +176,95 @@ export class NewsService {
           excerpt: translation.excerpt,
           content: translation.content,
           seoTitle: translation.seoTitle ?? null,
-          seoDescription:
-            translation.seoDescription ?? null,
+          seoDescription: translation.seoDescription ?? null,
         }),
-    );
+      );
 
-    await this.translationsRepository.save(
-      translations,
-    );
+      await manager.save(NewsTranslation, translations);
 
-    return this.findAdminById(savedNews.id);
-  }
-
-  async update(
-    id: string,
-    dto: UpdateNewsDto,
-  ) {
-    const news = await this.newsRepository.findOne({
-      where: { id },
+      return savedNews.id;
     });
 
-    if (!news) {
-      throw new NotFoundException('NEWS_NOT_FOUND');
-    }
+    return this.findAdminById(id);
+  }
 
-    if (dto.coverMediaId !== undefined) {
-      news.coverMediaId = dto.coverMediaId;
-    }
+  async update(id: string, dto: UpdateNewsDto) {
+    await this.dataSource.transaction(async (manager) => {
+      const news = await manager.findOne(News, {
+        where: { id },
+      });
 
-    if (dto.status !== undefined) {
-      news.status = dto.status;
-    }
+      if (!news) {
+        throw new NotFoundException('NEWS_NOT_FOUND');
+      }
 
-    if (dto.featured !== undefined) {
-      news.featured = dto.featured;
-    }
+      const hasTranslationFields = [
+        dto.title,
+        dto.slug,
+        dto.excerpt,
+        dto.content,
+        dto.seoTitle,
+        dto.seoDescription,
+      ].some((value) => value !== undefined);
 
-    if (dto.publishedAt !== undefined) {
-      news.publishedAt = dto.publishedAt
-        ? new Date(dto.publishedAt)
-        : null;
-    }
-
-    await this.newsRepository.save(news);
-
-    // Update translation
-    if (dto.locale) {
-      const translation =
-        await this.translationsRepository.findOne({
-          where: {
-            newsId: id,
-            locale: dto.locale as NewsLocale,
-          },
-        });
-
-      if (!translation) {
-        throw new NotFoundException(
-          'NEWS_TRANSLATION_NOT_FOUND',
+      if (hasTranslationFields && dto.locale === undefined) {
+        throw new BadRequestException(
+          'locale is required when updating translation',
         );
       }
 
-      if (dto.title !== undefined) {
-        translation.title = dto.title;
+      if (dto.locale !== undefined) {
+        const translation = await manager.findOne(
+          NewsTranslation,
+          {
+            where: {
+              newsId: id,
+              locale: dto.locale,
+            },
+          },
+        );
+
+        if (!translation) {
+          throw new NotFoundException(
+            'NEWS_TRANSLATION_NOT_FOUND',
+          );
+        }
+
+        if (dto.title !== undefined) translation.title = dto.title;
+        if (dto.slug !== undefined) translation.slug = dto.slug;
+        if (dto.excerpt !== undefined) {
+          translation.excerpt = dto.excerpt;
+        }
+        if (dto.content !== undefined) {
+          translation.content = dto.content;
+        }
+        if (dto.seoTitle !== undefined) {
+          translation.seoTitle = dto.seoTitle;
+        }
+        if (dto.seoDescription !== undefined) {
+          translation.seoDescription = dto.seoDescription;
+        }
+
+        await manager.save(NewsTranslation, translation);
       }
 
-      if (dto.slug !== undefined) {
-        translation.slug = dto.slug;
+      if (dto.coverMediaId !== undefined) {
+        news.coverMediaId = dto.coverMediaId;
+      }
+      if (dto.status !== undefined) {
+        news.status = dto.status;
+      }
+      if (dto.featured !== undefined) {
+        news.featured = dto.featured;
+      }
+      if (dto.publishedAt !== undefined) {
+        news.publishedAt = dto.publishedAt
+          ? new Date(dto.publishedAt)
+          : null;
       }
 
-      if (dto.excerpt !== undefined) {
-        translation.excerpt = dto.excerpt;
-      }
-
-      if (dto.content !== undefined) {
-        translation.content = dto.content;
-      }
-
-      if (dto.seoTitle !== undefined) {
-        translation.seoTitle = dto.seoTitle;
-      }
-
-      if (dto.seoDescription !== undefined) {
-        translation.seoDescription =
-          dto.seoDescription;
-      }
-
-      await this.translationsRepository.save(
-        translation,
-      );
-    }
+      await manager.save(News, news);
+    });
 
     return this.findAdminById(id);
   }
