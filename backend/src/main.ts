@@ -1,3 +1,4 @@
+
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -19,14 +20,26 @@ async function bootstrap() {
     AppModule,
   );
 
+  app.enableShutdownHooks();
   app.setGlobalPrefix('api/v1');
 
+  const isProduction = process.env.NODE_ENV === 'production';
+  const frontendUrls = process.env.FRONTEND_URLS;
+
+  if (isProduction && !frontendUrls?.trim()) {
+    throw new Error('FRONTEND_URLS is required in production');
+  }
+
   const allowedOrigins = (
-    process.env.FRONTEND_URLS ?? 'http://localhost:3000'
+    frontendUrls ?? 'http://localhost:3000'
   )
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
+
+  if (allowedOrigins.length === 0) {
+    throw new Error('FRONTEND_URLS must contain at least one origin');
+  }
 
   app.use(
     helmet({
