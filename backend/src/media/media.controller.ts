@@ -1,10 +1,10 @@
 
 import { randomUUID } from 'node:crypto';
-import { join } from 'node:path';
 
 import {
   BadRequestException,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
@@ -13,14 +13,9 @@ import {
   UploadedFile,
   UseGuards,
   UseInterceptors,
-  Delete,
 } from '@nestjs/common';
-
-import {
-  FileInterceptor,
-} from '@nestjs/platform-express';
-
-import { diskStorage } from 'multer';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
 import type { Request } from 'express';
 
 import { MediaService } from './media.service.js';
@@ -50,19 +45,13 @@ export class MediaController {
   @Post('upload')
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({
-        destination: join(process.cwd(), 'uploads'),
-        filename: (_request, file, callback) => {
-          const extension = allowedMimeTypes[file.mimetype];
-
-          callback(null, `${randomUUID()}.${extension}`);
-        },
-      }),
+      storage: memoryStorage(),
       limits: {
         fileSize: 5 * 1024 * 1024,
+        files: 1,
       },
       fileFilter: (_request, file, callback) => {
-        if (!allowedMimeTypes[file.mimetype]) {
+        if (!Object.hasOwn(allowedMimeTypes, file.mimetype)) {
           return callback(
             new BadRequestException(
               'Only JPEG, PNG and WebP images are allowed',
@@ -79,17 +68,19 @@ export class MediaController {
     @UploadedFile() file: Express.Multer.File,
     @Req() request: Request & { user: User },
   ) {
-    if (!file) {
+    if (!file?.buffer) {
       throw new BadRequestException('Image file is required');
     }
 
+    const extension = allowedMimeTypes[file.mimetype];
+
+    file.filename = `${randomUUID()}.${extension}`;
+
     return this.mediaService.upload(file, request.user.id);
   }
-  
+
   @Delete(':id')
-  delete(
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
+  delete(@Param('id', ParseUUIDPipe) id: string) {
     return this.mediaService.delete(id);
   }
 
@@ -99,9 +90,7 @@ export class MediaController {
   }
 
   @Get(':id')
-  findById(
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
+  findById(@Param('id', ParseUUIDPipe) id: string) {
     return this.mediaService.findById(id);
   }
 }
