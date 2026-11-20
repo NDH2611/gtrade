@@ -6,8 +6,11 @@ import {
   useState,
   type FormEvent,
 } from "react";
+
 import { getApiUrl } from "../../lib/products";
 import SiteEditor from "./site-editor";
+import ProductsEditor from "./products-editor";
+import ProductVisibilityAudit from "./product-visibility-audit";
 import styles from "./admin.module.css";
 
 type AdminUser = {
@@ -21,42 +24,30 @@ type Lead = {
   name: string;
   email: string;
   company?: string | null;
-  phone?: string | null;
-  country?: string | null;
   message: string;
   source?: string | null;
   productId?: string | null;
   status: string;
-  createdAt?: string;
 };
 
-type DataTab =
-  | "leads"
-  | "products"
-  | "news"
-  | "media";
-
-type Tab = "site" | DataTab;
+type DataTab = "leads" | "news" | "media";
+type Tab = "site" | "products" | DataTab;
 
 const endpoints: Record<DataTab, string> = {
   leads: "/leads/admin/all",
-  products: "/products/admin/all",
   news: "/news/admin/all",
   media: "/media/admin/all",
 };
 
-const tabs: {
-  key: Tab;
-  label: string;
-}[] = [
+const tabs: { key: Tab; label: string }[] = [
   { key: "site", label: "Site Editor" },
-  { key: "leads", label: "Leads" },
   { key: "products", label: "Products" },
   { key: "news", label: "News" },
   { key: "media", label: "Media" },
+  { key: "leads", label: "Leads" },
 ];
 
-const leadStatuses = [
+const statuses = [
   "NEW",
   "CONTACTED",
   "QUALIFIED",
@@ -64,11 +55,11 @@ const leadStatuses = [
   "SPAM",
 ];
 
-function unwrapArray(value: unknown): unknown[] {
+function asArray(value: unknown): unknown[] {
   if (Array.isArray(value)) return value;
 
   if (
-    value !== null &&
+    value &&
     typeof value === "object" &&
     "data" in value &&
     Array.isArray(value.data)
@@ -77,6 +68,12 @@ function unwrapArray(value: unknown): unknown[] {
   }
 
   return [];
+}
+
+function messageFrom(error: unknown): string {
+  return error instanceof Error
+    ? error.message
+    : "Unexpected error.";
 }
 
 async function apiRequest(
@@ -88,13 +85,11 @@ async function apiRequest(
     {
       ...options,
       credentials: "include",
+      cache: "no-store",
       headers: {
         Accept: "application/json",
         ...(options.body
-          ? {
-              "Content-Type":
-                "application/json",
-            }
+          ? { "Content-Type": "application/json" }
           : {}),
         ...options.headers,
       },
@@ -105,26 +100,30 @@ async function apiRequest(
     let message = `Request failed (${response.status})`;
 
     try {
-      const payload: unknown =
-        await response.json();
+      const data: unknown = await response.json();
 
       if (
-        payload &&
-        typeof payload === "object" &&
-        "message" in payload &&
-        typeof payload.message === "string"
+        data &&
+        typeof data === "object" &&
+        "message" in data
       ) {
-        message = payload.message;
+        if (typeof data.message === "string") {
+          message = data.message;
+        } else if (Array.isArray(data.message)) {
+          message = data.message.join(", ");
+        }
       }
     } catch {
-      // Preserve the HTTP status message.
+      // Fall back to HTTP status.
     }
 
     throw new Error(message);
   }
 
-  const body = await response.text();
-  return body ? JSON.parse(body) : null;
+  if (response.status === 204) return null;
+
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
 }
 
 export default function AdminPage() {
@@ -137,19 +136,18 @@ export default function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] =
     useState("");
-
   const [tab, setTab] = useState<Tab>("site");
+
   const [items, setItems] =
     useState<unknown[]>([]);
 
   const [loading, setLoading] =
     useState(true);
-
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   const endpoint =
-    tab === "site"
+    tab === "site" || tab === "products"
       ? null
       : endpoints[tab];
 
@@ -175,7 +173,7 @@ export default function AdminPage() {
           }
         }
       } catch {
-        // No active session.
+        // No active admin session.
       } finally {
         if (!controller.signal.aborted) {
           setChecking(false);
@@ -184,7 +182,6 @@ export default function AdminPage() {
     }
 
     void checkSession();
-
     return () => controller.abort();
   }, []);
 
@@ -199,30 +196,26 @@ export default function AdminPage() {
           `${getApiUrl()}${endpoint}`,
           {
             credentials: "include",
+            cache: "no-store",
             signal: controller.signal,
           },
         );
 
         if (!response.ok) {
           throw new Error(
-            `Unable to load records (${response.status})`,
+            `Unable to load data (${response.status})`,
           );
         }
 
-        const data: unknown =
-          await response.json();
+        const data: unknown = await response.json();
 
         if (!controller.signal.aborted) {
-          setItems(unwrapArray(data));
+          setItems(asArray(data));
           setError("");
         }
       } catch (cause) {
         if (!controller.signal.aborted) {
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : "Unable to load records.",
-          );
+          setError(messageFrom(cause));
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -232,7 +225,6 @@ export default function AdminPage() {
     }
 
     void loadRecords();
-
     return () => controller.abort();
   }, [user, endpoint]);
 
@@ -249,10 +241,7 @@ export default function AdminPage() {
     try {
       await apiRequest("/auth/login", {
         method: "POST",
-        body: JSON.stringify({
-          email,
-          password,
-        }),
+        body: JSON.stringify({ email, password }),
       });
 
       const current =
@@ -262,11 +251,7 @@ export default function AdminPage() {
       setPassword("");
       setTab("site");
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Login failed.",
-      );
+      setError(messageFrom(cause));
     } finally {
       setBusy(false);
     }
@@ -287,11 +272,7 @@ export default function AdminPage() {
       setItems([]);
       setPassword("");
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Unable to log out.",
-      );
+      setError(messageFrom(cause));
     } finally {
       setBusy(false);
     }
@@ -325,11 +306,7 @@ export default function AdminPage() {
         }),
       );
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Unable to update lead.",
-      );
+      setError(messageFrom(cause));
     } finally {
       setBusy(false);
     }
@@ -360,8 +337,8 @@ export default function AdminPage() {
             Email
             <input
               type="email"
-              autoComplete="username"
               required
+              autoComplete="username"
               value={email}
               onChange={(event) =>
                 setEmail(event.target.value)
@@ -373,8 +350,8 @@ export default function AdminPage() {
             Password
             <input
               type="password"
-              autoComplete="current-password"
               required
+              autoComplete="current-password"
               value={password}
               onChange={(event) =>
                 setPassword(event.target.value)
@@ -391,13 +368,8 @@ export default function AdminPage() {
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={busy}
-          >
-            {busy
-              ? "Signing in..."
-              : "Sign in →"}
+          <button type="submit" disabled={busy}>
+            {busy ? "Signing in..." : "Sign in →"}
           </button>
         </form>
       </main>
@@ -417,8 +389,8 @@ export default function AdminPage() {
 
           <button
             type="button"
-            onClick={() => void logout()}
             disabled={busy}
+            onClick={() => void logout()}
           >
             Log out
           </button>
@@ -429,8 +401,8 @@ export default function AdminPage() {
         <aside className={styles.sidebar}>
           {tabs.map((item) => (
             <button
-              key={item.key}
               type="button"
+              key={item.key}
               className={
                 tab === item.key
                   ? styles.active
@@ -453,6 +425,11 @@ export default function AdminPage() {
         <main className={styles.main}>
           {tab === "site" ? (
             <SiteEditor role={user.role} />
+          ) : tab === "products" ? (
+            <>
+              <ProductVisibilityAudit />
+              <ProductsEditor role={user.role} />
+            </>
           ) : (
             <>
               <p className={styles.eyebrow}>
@@ -461,8 +438,7 @@ export default function AdminPage() {
 
               <h1>
                 {tabs.find(
-                  (item) =>
-                    item.key === tab,
+                  (item) => item.key === tab,
                 )?.label}
               </h1>
 
@@ -479,67 +455,56 @@ export default function AdminPage() {
                 <p>Loading records...</p>
               ) : tab === "leads" ? (
                 <div className={styles.records}>
-                  {(items as Lead[]).map(
-                    (lead) => (
-                      <article
-                        className={styles.lead}
-                        key={lead.id}
-                      >
-                        <div>
-                          <h2>{lead.name}</h2>
+                  {(items as Lead[]).map((lead) => (
+                    <article
+                      className={styles.lead}
+                      key={lead.id}
+                    >
+                      <div>
+                        <h2>{lead.name}</h2>
+                        <p>{lead.email}</p>
 
-                          <p>{lead.email}</p>
+                        {lead.company && (
+                          <p>{lead.company}</p>
+                        )}
 
-                          {lead.company && (
-                            <p>{lead.company}</p>
-                          )}
+                        <p className={styles.message}>
+                          {lead.message}
+                        </p>
 
-                          <p
-                            className={
-                              styles.message
-                            }
-                          >
-                            {lead.message}
-                          </p>
+                        <small>
+                          Source: {lead.source || "—"}
+                        </small>
 
+                        {lead.productId && (
                           <small>
-                            Source:{" "}
-                            {lead.source || "—"}
+                            Product ID: {lead.productId}
                           </small>
+                        )}
+                      </div>
 
-                          {lead.productId && (
-                            <small>
-                              Product ID:{" "}
-                              {lead.productId}
-                            </small>
-                          )}
-                        </div>
-
-                        <select
-                          aria-label={`Status for ${lead.name}`}
-                          value={lead.status}
-                          disabled={busy}
-                          onChange={(event) =>
-                            void updateLead(
-                              lead.id,
-                              event.target.value,
-                            )
-                          }
-                        >
-                          {leadStatuses.map(
-                            (status) => (
-                              <option
-                                key={status}
-                                value={status}
-                              >
-                                {status}
-                              </option>
-                            ),
-                          )}
-                        </select>
-                      </article>
-                    ),
-                  )}
+                      <select
+                        aria-label={`Status for ${lead.name}`}
+                        value={lead.status}
+                        disabled={busy}
+                        onChange={(event) =>
+                          void updateLead(
+                            lead.id,
+                            event.target.value,
+                          )
+                        }
+                      >
+                        {statuses.map((status) => (
+                          <option
+                            key={status}
+                            value={status}
+                          >
+                            {status}
+                          </option>
+                        ))}
+                      </select>
+                    </article>
+                  ))}
 
                   {items.length === 0 && (
                     <p>No leads found.</p>
@@ -555,14 +520,15 @@ export default function AdminPage() {
 
                     return (
                       <article
-                        className={styles.record}
                         key={String(
                           record.id ?? index,
                         )}
+                        className={styles.record}
                       >
                         <strong>
                           {String(
-                            record.name ??
+                            record.title ??
+                              record.name ??
                               record.filename ??
                               record.id ??
                               `Record ${index + 1}`,
