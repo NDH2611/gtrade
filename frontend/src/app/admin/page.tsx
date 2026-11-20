@@ -10,6 +10,7 @@ import {
 import { getApiUrl } from "../../lib/products";
 import SiteEditor from "./site-editor";
 import ProductsEditor from "./products-editor";
+import NewsEditor from "./news-editor";
 import ProductVisibilityAudit from "./product-visibility-audit";
 import styles from "./admin.module.css";
 
@@ -430,6 +431,8 @@ export default function AdminPage() {
               <ProductVisibilityAudit />
               <ProductsEditor role={user.role} />
             </>
+          ) : tab === "news" ? (
+            <NewsEditor role={user.role} />
           ) : (
             <>
               <p className={styles.eyebrow}>
