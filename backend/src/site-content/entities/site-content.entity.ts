@@ -13,6 +13,12 @@ export enum SiteLocale {
   EN = "en",
 }
 
+export type SiteContentVersion = {
+  id: string;
+  content: Record<string, unknown>;
+  publishedAt: string;
+};
+
 @Entity("site_contents")
 @Index(
   "UQ_site_contents_page_section_locale",
@@ -23,7 +29,11 @@ export class SiteContent {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({ name: "page_key", type: "varchar", length: 60 })
+  @Column({
+    name: "page_key",
+    type: "varchar",
+    length: 60,
+  })
   pageKey: string;
 
   @Column({
@@ -40,7 +50,10 @@ export class SiteContent {
   })
   locale: SiteLocale;
 
-  @Column({ type: "jsonb", default: () => "'{}'::jsonb" })
+  @Column({
+    type: "jsonb",
+    default: () => "'{}'::jsonb",
+  })
   draft: Record<string, unknown>;
 
   @Column({
@@ -48,6 +61,12 @@ export class SiteContent {
     nullable: true,
   })
   published: Record<string, unknown> | null;
+
+  @Column({
+    type: "jsonb",
+    default: () => "'[]'::jsonb",
+  })
+  history: SiteContentVersion[];
 
   @Column({
     name: "published_at",

@@ -1,4 +1,5 @@
 
+import { randomUUID } from "node:crypto";
 import {
   Injectable,
   NotFoundException,
@@ -9,12 +10,15 @@ import { Repository } from "typeorm";
 import {
   SiteContent,
   SiteLocale,
+  type SiteContentVersion,
 } from "./entities/site-content.entity.js";
 
 import {
   validateContent,
   validateSection,
 } from "./site-content.registry.js";
+
+const MAX_HISTORY = 2;
 
 @Injectable()
 export class SiteContentService {
@@ -28,13 +32,8 @@ export class SiteContentService {
     locale: SiteLocale,
   ) {
     const records = await this.repository.find({
-      where: {
-        pageKey,
-        locale,
-      },
-      order: {
-        createdAt: "ASC",
-      },
+      where: { pageKey, locale },
+      order: { createdAt: "ASC" },
     });
 
     const sections: Record<
@@ -44,15 +43,12 @@ export class SiteContentService {
 
     for (const record of records) {
       if (record.published !== null) {
-        sections[record.sectionKey] = record.published;
+        sections[record.sectionKey] =
+          record.published;
       }
     }
 
-    return {
-      pageKey,
-      locale,
-      sections,
-    };
+    return { pageKey, locale, sections };
   }
 
   async getAdminPage(
@@ -60,13 +56,8 @@ export class SiteContentService {
     locale: SiteLocale,
   ) {
     return this.repository.find({
-      where: {
-        pageKey,
-        locale,
-      },
-      order: {
-        createdAt: "ASC",
-      },
+      where: { pageKey, locale },
+      order: { createdAt: "ASC" },
     });
   }
 
@@ -76,7 +67,11 @@ export class SiteContentService {
     locale: SiteLocale,
     content: Record<string, unknown>,
   ) {
-    validateContent(pageKey, sectionKey, content);
+    validateContent(
+      pageKey,
+      sectionKey,
+      content,
+    );
 
     let record = await this.repository.findOne({
       where: {
@@ -94,6 +89,7 @@ export class SiteContentService {
         draft: content,
         published: null,
         publishedAt: null,
+        history: [],
       });
     } else {
       record.draft = content;
@@ -129,7 +125,34 @@ export class SiteContentService {
       record.draft,
     );
 
-    record.published = structuredClone(record.draft);
+    const changed =
+      JSON.stringify(record.published) !==
+      JSON.stringify(record.draft);
+
+    if (!changed) {
+      return record;
+    }
+
+    if (record.published !== null) {
+      const previous: SiteContentVersion = {
+        id: randomUUID(),
+        content: structuredClone(
+          record.published,
+        ),
+        publishedAt:
+          record.publishedAt?.toISOString() ??
+          new Date().toISOString(),
+      };
+
+      record.history = [
+        previous,
+        ...(record.history ?? []),
+      ].slice(0, MAX_HISTORY);
+    }
+
+    record.published = structuredClone(
+      record.draft,
+    );
     record.publishedAt = new Date();
 
     return this.repository.save(record);
@@ -158,6 +181,53 @@ export class SiteContentService {
 
     record.published = null;
     record.publishedAt = null;
+
+    // Do not delete version history.
+    return this.repository.save(record);
+  }
+
+  async restoreDraft(
+    pageKey: string,
+    sectionKey: string,
+    locale: SiteLocale,
+    versionId: string,
+  ) {
+    validateSection(pageKey, sectionKey);
+
+    const record = await this.repository.findOne({
+      where: {
+        pageKey,
+        sectionKey,
+        locale,
+      },
+    });
+
+    if (!record) {
+      throw new NotFoundException(
+        "Content record not found",
+      );
+    }
+
+    const version = (record.history ?? []).find(
+      (item) => item.id === versionId,
+    );
+
+    if (!version) {
+      throw new NotFoundException(
+        "Version not found",
+      );
+    }
+
+    validateContent(
+      pageKey,
+      sectionKey,
+      version.content,
+    );
+
+    // Restoring does not affect the live website.
+    record.draft = structuredClone(
+      version.content,
+    );
 
     return this.repository.save(record);
   }

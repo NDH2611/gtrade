@@ -11,7 +11,9 @@ import {
   UseGuards,
 } from "@nestjs/common";
 
-import { SiteContentService } from "./site-content.service.js";
+import {
+  SiteContentService,
+} from "./site-content.service.js";
 
 import {
   SiteLocale,
@@ -22,8 +24,8 @@ import {
 } from "./dto/save-site-content.dto.js";
 
 import {
-  validateSection,
-} from "./site-content.registry.js";
+  RestoreSiteContentDto,
+} from "./dto/restore-site-content.dto.js";
 
 import {
   JwtAuthGuard,
@@ -46,35 +48,6 @@ export class SiteContentController {
   constructor(
     private readonly service: SiteContentService,
   ) {}
-
-  // PUBLIC: only published content.
-  @Get(":pageKey")
-  getPublished(
-    @Param("pageKey") pageKey: string,
-    @Query(
-      "locale",
-      new ParseEnumPipe(SiteLocale, {
-        optional: true,
-      }),
-    )
-    locale: SiteLocale = SiteLocale.EN,
-  ) {
-    // Reject unknown pages before querying DB.
-    if (
-      !["home", "about", "markets"].includes(pageKey)
-    ) {
-      return {
-        pageKey,
-        locale,
-        sections: {},
-      };
-    }
-
-    return this.service.getPublishedPage(
-      pageKey,
-      locale,
-    );
-  }
 
   @Get("admin/page/:pageKey")
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -159,6 +132,59 @@ export class SiteContentController {
     return this.service.unpublish(
       pageKey,
       sectionKey,
+      locale,
+    );
+  }
+
+  @Post(
+    "admin/:pageKey/:sectionKey/:locale/restore",
+  )
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(
+    UserRole.SUPER_ADMIN,
+    UserRole.ADMIN,
+    UserRole.EDITOR,
+  )
+  restoreDraft(
+    @Param("pageKey") pageKey: string,
+    @Param("sectionKey") sectionKey: string,
+    @Param("locale", new ParseEnumPipe(SiteLocale))
+    locale: SiteLocale,
+    @Body() dto: RestoreSiteContentDto,
+  ) {
+    return this.service.restoreDraft(
+      pageKey,
+      sectionKey,
+      locale,
+      dto.versionId,
+    );
+  }
+
+  @Get(":pageKey")
+  getPublished(
+    @Param("pageKey") pageKey: string,
+    @Query(
+      "locale",
+      new ParseEnumPipe(SiteLocale, {
+        optional: true,
+      }),
+    )
+    locale: SiteLocale = SiteLocale.EN,
+  ) {
+    if (
+      !["home", "about", "markets"].includes(
+        pageKey,
+      )
+    ) {
+      return {
+        pageKey,
+        locale,
+        sections: {},
+      };
+    }
+
+    return this.service.getPublishedPage(
+      pageKey,
       locale,
     );
   }
