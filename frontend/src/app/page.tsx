@@ -2,21 +2,14 @@
 "use client";
 
 import Link from "next/link";
-import {
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import type { ReactNode } from "react";
+import { useSiteLocale } from "../lib/site-locale";
+import LanguageSwitch from "../components/language-switch";
+import { usePublishedSections } from "../lib/site-content";
 
-import { getApiUrl } from "../lib/products";
+
 
 type CmsContent = Record<string, unknown>;
-
-type CmsResponse = {
-  pageKey?: string;
-  locale?: string;
-  sections?: Record<string, CmsContent>;
-};
 
 const defaultServices = [
   {
@@ -204,57 +197,12 @@ function PillLink({
 }
 
 export default function Home() {
-  const [sections, setSections] = useState<
-    Record<string, CmsContent>
-  >({});
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadPublishedContent() {
-      try {
-        const response = await fetch(
-          `${getApiUrl()}/site-content/home?locale=en`,
-          {
-            method: "GET",
-            credentials: "omit",
-            cache: "no-store",
-            signal: controller.signal,
-            headers: {
-              Accept: "application/json",
-            },
-          },
-        );
-
-        if (!response.ok) {
-          throw new Error(
-            `CMS API returned ${response.status}`,
-          );
-        }
-
-        const result: CmsResponse =
-          await response.json();
-
-        if (
-          controller.signal.aborted ||
-          !result.sections ||
-          typeof result.sections !== "object" ||
-          Array.isArray(result.sections)
-        ) {
-          return;
-        }
-
-        setSections(result.sections);
-      } catch {
-        // Keep the original Home content if CMS
-        // is unavailable or the request fails.
-      }
-    }
-
-    void loadPublishedContent();
-
-    return () => controller.abort();
-  }, []);
+  const [locale] = useSiteLocale();
+  const sections = usePublishedSections("home", locale);
+  const footerCms = usePublishedSections("footer", locale);
+  const nav = locale === "vi"
+    ? ["Trang chủ", "Giới thiệu", "Sản phẩm", "Thị trường", "Liên hệ"]
+    : ["Home", "About", "Products", "Markets", "Contact"];
 
   function field(
     sectionKey: string,
@@ -292,6 +240,7 @@ export default function Home() {
 
   return (
     <>
+      <LanguageSwitch />
       <header className="site-header">
         <div className="container header-inner">
           <Logo />
@@ -300,15 +249,15 @@ export default function Home() {
             className="desktop-nav"
             aria-label="Main navigation"
           >
-            <Link href="/">Home</Link>
-            <Link href="/about">About</Link>
-            <Link href="/products">Products</Link>
-            <Link href="/markets">Markets</Link>
-            <Link href="/contact">Contact</Link>
+            <Link href="/" aria-current="page">{nav[0]}</Link>
+            <Link href="/about">{nav[1]}</Link>
+            <Link href="/products">{nav[2]}</Link>
+            <Link href="/markets">{nav[3]}</Link>
+            <Link href="/contact">{nav[4]}</Link>
           </nav>
 
           <PillLink href="/contact">
-            Get in touch
+            {locale === "vi" ? "Liên hệ ngay" : "Get in touch"}
           </PillLink>
         </div>
       </header>
@@ -432,7 +381,7 @@ export default function Home() {
                 href="/products"
                 className="text-link"
               >
-                View all products <Arrow />
+                {locale === "vi" ? "Xem tất cả sản phẩm" : "View all products"} <Arrow />
               </Link>
             </div>
 
@@ -448,14 +397,18 @@ export default function Home() {
                     aria-label={`Explore ${category.title}`}
                   />
 
-                  <h3>{category.title}</h3>
+                  <h3>{locale === "vi" ? ({
+                    Motorcycles: "Xe máy",
+                    "Parts & Components": "Linh kiện & Phụ tùng",
+                    Accessories: "Phụ kiện",
+                  } as Record<string, string>)[category.title] ?? category.title : category.title}</h3>
                   <p>{category.description}</p>
 
                   <Link
                     href={category.href}
                     className="product-link"
                   >
-                    More details <Arrow />
+                    {locale === "vi" ? "Xem chi tiết" : "More details"} <Arrow />
                   </Link>
                 </article>
               ))}
@@ -527,27 +480,22 @@ export default function Home() {
             <Logo />
 
             <p>
-              MILA Global connects motorcycles and
-              related products with growing
-              international markets, with a focus
-              on reliable trade and long-term
-              business partnerships.
+              {readContent(footerCms, "main", "description", "MILA Global connects motorcycles and related products with growing international markets, with a focus on reliable trade and long-term business partnerships.")}
             </p>
           </div>
 
           <div className="footer-bottom">
             <span>
-              © 2026 MILA Global. All rights
-              reserved.
+              {readContent(footerCms, "main", "copyright", "© 2026 MILA Global. All rights reserved.")}
             </span>
 
             <div className="footer-legal">
               <Link href="/privacy">
-                Privacy Policy
+                {readContent(footerCms, "main", "privacyText", "Privacy Policy")}
               </Link>
 
               <Link href="/terms">
-                Terms of Service
+                {readContent(footerCms, "main", "termsText", "Terms of Service")}
               </Link>
             </div>
           </div>

@@ -1,7 +1,10 @@
+import CmsBackgrounds from "../components/cms-backgrounds";
+import QuickEdit from "../components/quick-edit";
 
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
+import "./interaction-effects.css";
 
 const geist = Geist({
   subsets: ["latin", "latin-ext"],
@@ -18,8 +21,12 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className={geist.className}>{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <body className={geist.className}>
+        {children}
+        <QuickEdit />
+          <CmsBackgrounds />
+        </body>
     </html>
   );
 }

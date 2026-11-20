@@ -288,7 +288,7 @@
       rgba(8, 20, 38, 0.38) 65%,
       rgba(8, 20, 38, 0.08) 100%
     ),
-    url("/images/world-map.png")
+    var(--mila-about-markets-image, url("/images/world-map.png"))
       center center / cover no-repeat,
     #081426;
 }
@@ -390,7 +390,7 @@
       rgba(5, 17, 32, 0.70) 40%,
       rgba(5, 17, 32, 0.12) 100%
     ),
-    url("/images/port.png")
+    var(--mila-about-cta-image, url("/images/port.png"))
       center center / cover no-repeat,
     #081426;
 }

@@ -1,0 +1,21 @@
+[Unit]
+Description=MILA GLOBAL Next.js frontend
+After=network-online.target mila-backend.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mila
+Group=mila
+WorkingDirectory=/opt/mila/frontend
+EnvironmentFile=/etc/mila/frontend.env
+Environment=PORT=3000
+Environment=HOSTNAME=127.0.0.1
+ExecStart=/usr/bin/npm run start -- --hostname 127.0.0.1 --port 3000
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

@@ -1,7 +1,12 @@
+"use client";
+
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import LanguageSwitch from "./language-switch";
+import { useSiteLocale } from "../lib/site-locale";
 import styles from "./public-shell.module.css";
+import { cmsText, usePublishedSections, type SiteLocale } from "../lib/site-content";
 
 type PageName =
   | "about"
@@ -13,6 +18,7 @@ type PageName =
 type ShellProps = {
   children: ReactNode;
   active?: PageName;
+  locale?: SiteLocale;
 };
 
 type BannerContent = {
@@ -85,9 +91,18 @@ const navigation = [
 export function PublicShell({
   children,
   active = "none",
+  locale = "en",
 }: ShellProps) {
+  const [savedLocale] = useSiteLocale();
+  const currentLocale = locale === "en" ? savedLocale : locale;
+  const footerCms = usePublishedSections("footer", currentLocale);
+  const menuVi: Record<string, string> = {
+    Home: "Trang chủ", About: "Giới thiệu", Products: "Sản phẩm",
+    Markets: "Thị trường", Contact: "Liên hệ",
+  };
   return (
     <div className={styles.page}>
+      <LanguageSwitch />
       <header className={styles.header}>
         <div className={styles.container}>
           <div className={styles.headerInner}>
@@ -107,7 +122,7 @@ export function PublicShell({
                       : undefined
                   }
                 >
-                  {item.label}
+                  {currentLocale === "vi" ? menuVi[item.label] ?? item.label : item.label}
                 </Link>
               ))}
             </nav>
@@ -116,7 +131,7 @@ export function PublicShell({
               href="/contact"
               className={styles.headerButton}
             >
-              Get in touch
+              {currentLocale === "vi" ? "Liên hệ ngay" : "Get in touch"}
               <span aria-hidden="true">→</span>
             </Link>
           </div>
@@ -131,25 +146,21 @@ export function PublicShell({
             <Brand />
 
             <p>
-              MILA Global connects motorcycles and
-              related products with growing
-              international markets, with a focus
-              on reliable trade and long-term
-              business partnerships.
+              {cmsText(footerCms, "main", "description", "MILA Global connects motorcycles and related products with growing international markets, with a focus on reliable trade and long-term business partnerships.")}
             </p>
           </div>
 
           <div className={styles.footerBottom}>
             <span>
-              © 2026 MILA Global. All rights reserved.
+              {cmsText(footerCms, "main", "copyright", "© 2026 MILA Global. All rights reserved.")}
             </span>
 
             <div className={styles.legal}>
               <Link href="/privacy">
-                Privacy Policy
+                {cmsText(footerCms, "main", "privacyText", "Privacy Policy")}
               </Link>
               <Link href="/terms">
-                Terms of Service
+                {cmsText(footerCms, "main", "termsText", "Terms of Service")}
               </Link>
             </div>
           </div>
@@ -208,15 +219,15 @@ export function ContactBanner({
 }: {
   content?: BannerContent;
 }) {
+  const [locale] = useSiteLocale();
   const eyebrow =
-    content?.eyebrow ?? "LET'S WORK TOGETHER";
+    content?.eyebrow ?? (locale === "vi" ? "HỢP TÁC CÙNG CHÚNG TÔI" : "LET'S WORK TOGETHER");
 
   const title =
-    content?.title ??
-    "Move Business\nBeyond Borders";
+    content?.title ?? (locale === "vi" ? "Kết nối kinh doanh\nVươn ra thế giới" : "Move Business\nBeyond Borders");
 
   const buttonText =
-    content?.buttonText ?? "Contact us";
+    content?.buttonText ?? (locale === "vi" ? "Liên hệ" : "Contact us");
 
   const buttonHref =
     content?.buttonHref ?? "/contact";

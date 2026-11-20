@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { getApiUrl } from "./products";
 
-export type SitePage = "home" | "about" | "markets";
+export type SitePage = "home" | "about" | "markets" | "contact" | "products" | "news" | "footer";
 export type SiteLocale = "en" | "vi";
 
 export type CmsSection = Record<string, unknown>;

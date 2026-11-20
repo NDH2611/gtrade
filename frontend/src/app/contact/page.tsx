@@ -4,7 +4,10 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { getApiUrl } from "../../lib/products";
+import { cmsText, usePublishedSections } from "../../lib/site-content";
 import styles from "./contact.module.css";
+import LanguageSwitch from "../../components/language-switch";
+import { useSiteLocale } from "../../lib/site-locale";
 
 type ContactForm = {
   name: string;
@@ -70,6 +73,10 @@ function errorMessage(status: number): string {
 }
 
 export default function ContactPage() {
+  const [locale] = useSiteLocale();
+  const vi = locale === "vi";
+  const cms = usePublishedSections("contact", locale);
+  const footerCms = usePublishedSections("footer", locale);
   const [form, setForm] = useState<ContactForm>(initialForm);
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<SubmitStatus>("idle");
@@ -182,6 +189,7 @@ export default function ContactPage() {
 
   return (
     <div className={styles.page}>
+      <LanguageSwitch />
       <header className={styles.header}>
         <div className={styles.container}>
           <div className={styles.headerInner}>
@@ -191,12 +199,12 @@ export default function ContactPage() {
               className={styles.nav}
               aria-label="Main navigation"
             >
-              <Link href="/">Home</Link>
-              <Link href="/about">About</Link>
-              <Link href="/products">Products</Link>
-              <Link href="/markets">Markets</Link>
+              <Link href="/">{vi ? "Trang chủ" : "Home"}</Link>
+              <Link href="/about">{vi ? "Giới thiệu" : "About"}</Link>
+              <Link href="/products">{vi ? "Sản phẩm" : "Products"}</Link>
+              <Link href="/markets">{vi ? "Thị trường" : "Markets"}</Link>
               <Link href="/contact" aria-current="page">
-                Contact
+                {vi ? "Liên hệ" : "Contact"}
               </Link>
             </nav>
 
@@ -204,7 +212,7 @@ export default function ContactPage() {
               href="/contact"
               className={styles.headerButton}
             >
-              Get in touch
+              {vi ? "Liên hệ ngay" : "Get in touch"}
               <span aria-hidden="true">→</span>
             </Link>
           </div>
@@ -216,23 +224,17 @@ export default function ContactPage() {
           <div className={styles.container}>
             <div className={styles.heroContent}>
               <p className={styles.eyebrow}>
-                LET&apos;S WORK TOGETHER
+                {cmsText(cms, "hero", "eyebrow", "LET'S WORK TOGETHER")}
               </p>
 
-              <h1>
-                Move Business
-                <br />
-                Beyond Borders
-              </h1>
+              <h1 style={{ whiteSpace: "pre-line" }}>{cmsText(cms, "hero", "title", "Move Business\nBeyond Borders")}</h1>
 
               <p className={styles.heroDescription}>
-                Connect with MILA GLOBAL to explore
-                products, sourcing opportunities and
-                long-term business partnerships.
+                {cmsText(cms, "hero", "description", "Connect with MILA GLOBAL to explore products, sourcing opportunities and long-term business partnerships.")}
               </p>
 
               <Link href="/" className={styles.backLink}>
-                Back to home
+                {vi ? "Về trang chủ" : "Back to home"}
                 <span aria-hidden="true">→</span>
               </Link>
             </div>
@@ -244,27 +246,20 @@ export default function ContactPage() {
             <div className={styles.contactGrid}>
               <div className={styles.intro}>
                 <p className={styles.sectionEyebrow}>
-                  CONTACT MILA GLOBAL
+                  {cmsText(cms, "introduction", "eyebrow", "CONTACT MILA GLOBAL")}
                 </p>
 
-                <h2>
-                  Let&apos;s start a
-                  <br />
-                  conversation.
-                </h2>
+                <h2 style={{ whiteSpace: "pre-line" }}>{cmsText(cms, "introduction", "title", "Let's start a\nconversation.")}</h2>
 
                 <p>
-                  Tell us about your business needs
-                  and the opportunities you are
-                  exploring. Our team can review
-                  your inquiry and follow up.
+                  {cmsText(cms, "introduction", "description", "Tell us about your business needs and the opportunities you are exploring. Our team can review your inquiry and follow up.")}
                 </p>
               </div>
 
               <div className={styles.formPanel}>
-                <h2>Send us a message</h2>
+                <h2>{cmsText(cms, "form", "title", "Send us a message")}</h2>
                 <p className={styles.formDescription}>
-                  Fields marked with * are required.
+                  {cmsText(cms, "form", "description", "Fields marked with * are required.")}
                 </p>
 
                 <form
@@ -273,7 +268,7 @@ export default function ContactPage() {
                 >
                   <div className={styles.formRow}>
                     <label className={styles.field}>
-                      <span>Full name *</span>
+                      <span>{vi ? "Họ và tên *" : "Full name *"}</span>
                       <input
                         name="name"
                         type="text"
@@ -284,12 +279,12 @@ export default function ContactPage() {
                         onChange={(event) =>
                           updateField("name", event.target.value)
                         }
-                        placeholder="Your full name"
+                        placeholder={vi ? "Họ và tên của bạn" : "Your full name"}
                       />
                     </label>
 
                     <label className={styles.field}>
-                      <span>Email address *</span>
+                      <span>{vi ? "Email *" : "Email address *"}</span>
                       <input
                         name="email"
                         type="email"
@@ -307,7 +302,7 @@ export default function ContactPage() {
 
                   <div className={styles.formRow}>
                     <label className={styles.field}>
-                      <span>Company</span>
+                      <span>{vi ? "Công ty" : "Company"}</span>
                       <input
                         name="company"
                         type="text"
@@ -320,12 +315,12 @@ export default function ContactPage() {
                             event.target.value,
                           )
                         }
-                        placeholder="Company name"
+                        placeholder={vi ? "Tên công ty" : "Company name"}
                       />
                     </label>
 
                     <label className={styles.field}>
-                      <span>Phone</span>
+                      <span>{vi ? "Số điện thoại" : "Phone"}</span>
                       <input
                         name="phone"
                         type="tel"
@@ -335,13 +330,13 @@ export default function ContactPage() {
                         onChange={(event) =>
                           updateField("phone", event.target.value)
                         }
-                        placeholder="Phone number"
+                        placeholder={vi ? "Số điện thoại" : "Phone number"}
                       />
                     </label>
                   </div>
 
                   <label className={styles.field}>
-                    <span>Country</span>
+                    <span>{vi ? "Quốc gia" : "Country"}</span>
                     <input
                       name="country"
                       type="text"
@@ -354,12 +349,12 @@ export default function ContactPage() {
                           event.target.value,
                         )
                       }
-                      placeholder="Your country"
+                      placeholder={vi ? "Quốc gia của bạn" : "Your country"}
                     />
                   </label>
 
                   <label className={styles.field}>
-                    <span>Message *</span>
+                    <span>{vi ? "Nội dung *" : "Message *"}</span>
                     <textarea
                       name="message"
                       required
@@ -372,7 +367,7 @@ export default function ContactPage() {
                           event.target.value,
                         )
                       }
-                      placeholder="Tell us about your inquiry..."
+                      placeholder={vi ? "Nội dung yêu cầu của bạn..." : "Tell us about your inquiry..."}
                     />
                   </label>
 
@@ -404,9 +399,7 @@ export default function ContactPage() {
                       className={styles.success}
                       role="status"
                     >
-                      Your message has been sent
-                      successfully. Thank you for
-                      contacting MILA GLOBAL.
+                      {vi ? "Đã gửi yêu cầu thành công. Cảm ơn bạn đã liên hệ MILA GLOBAL." : "Your message has been sent successfully. Thank you for contacting MILA GLOBAL."}
                     </p>
                   )}
 
@@ -425,8 +418,8 @@ export default function ContactPage() {
                     disabled={submitting}
                   >
                     {submitting
-                      ? "Sending..."
-                      : "Send message"}
+                      ? (vi ? "Đang gửi..." : "Sending...")
+                      : (vi ? "Gửi yêu cầu" : "Send message")}
 
                     {!submitting && (
                       <span aria-hidden="true">→</span>
@@ -444,20 +437,18 @@ export default function ContactPage() {
           <div className={styles.footerMain}>
             <Brand />
             <p>
-              MILA Global connects motorcycles
-              and related products with growing
-              international markets.
+              {cmsText(footerCms, "main", "description", "MILA Global connects motorcycles and related products with growing international markets.")}
             </p>
           </div>
 
           <div className={styles.footerBottom}>
             <span>
-              © 2026 MILA Global. All rights reserved.
+              {cmsText(footerCms, "main", "copyright", "© 2026 MILA Global. All rights reserved.")}
             </span>
 
             <div>
-              <Link href="/privacy">Privacy Policy</Link>
-              <Link href="/terms">Terms of Service</Link>
+              <Link href="/privacy">{cmsText(footerCms, "main", "privacyText", "Privacy Policy")}</Link>
+              <Link href="/terms">{cmsText(footerCms, "main", "termsText", "Terms of Service")}</Link>
             </div>
           </div>
         </div>
