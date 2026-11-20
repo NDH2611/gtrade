@@ -11,6 +11,7 @@ import { getApiUrl } from "../../lib/products";
 import SiteEditor from "./site-editor";
 import ProductsEditor from "./products-editor";
 import NewsEditor from "./news-editor";
+import MediaManager from "./media-manager";
 import ProductVisibilityAudit from "./product-visibility-audit";
 import styles from "./admin.module.css";
 
@@ -433,6 +434,8 @@ export default function AdminPage() {
             </>
           ) : tab === "news" ? (
             <NewsEditor role={user.role} />
+          ) : tab === "media" ? (
+            <MediaManager />
           ) : (
             <>
               <p className={styles.eyebrow}>
