@@ -13,6 +13,9 @@ import {
   type EditorPage,
   type EditorSection,
 } from "../../lib/site-editor-defaults";
+import SiteHistory, {
+  type ContentVersion,
+} from "./site-history";
 import styles from "./admin.module.css";
 
 type ContentRecord = {
@@ -24,6 +27,7 @@ type ContentRecord = {
   published: EditorContent | null;
   publishedAt: string | null;
   updatedAt: string;
+  history?: ContentVersion[];
 };
 
 type Props = {
@@ -745,6 +749,27 @@ export default function SiteEditor({ role }: Props) {
                   </div>
                 </div>
               )}
+              <SiteHistory
+                key={`${page}:${section.key}:${locale}`}
+                page={page}
+                section={section.key}
+                locale={locale}
+                history={record?.history ?? []}
+                busy={busy}
+                unsaved={modified}
+                onError={setError}
+                onRestored={(result) => {
+                  const restored =
+                    result as unknown as ContentRecord;
+
+                  replaceRecord(restored);
+                  setError("");
+                  setNotice(
+                    "Version restored to Draft. Publish when ready.",
+                  );
+                }}
+              />
+
 
               <div
                 className={styles.publicationInfo}

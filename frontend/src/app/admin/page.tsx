@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import {
@@ -308,7 +308,7 @@ export default function AdminPage() {
 
     try {
       await apiRequest(
-        `/leads/admin/${encodeURIComponent(id)}/status`,
+        `/leads/${encodeURIComponent(id)}/status`,
         {
           method: "PATCH",
           body: JSON.stringify({ status }),
