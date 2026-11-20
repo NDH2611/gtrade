@@ -1,6 +1,14 @@
 
 export type Locale = "en" | "vi";
 
+export interface ProductTranslation {
+  locale?: string;
+  name?: string;
+  slug?: string;
+  shortDescription?: string | null;
+  description?: string | null;
+}
+
 export interface Product {
   id: string;
   status?: string;
@@ -9,70 +17,22 @@ export interface Product {
     url?: string;
     alt?: string | null;
   } | null;
-  translations?: Array<{
-    locale?: string;
-    name?: string;
-    slug?: string;
-    shortDescription?: string;
-  }>;
-  translation?: {
-    locale?: string;
-    name?: string;
-    slug?: string;
-    shortDescription?: string;
-  };
+  coverMediaId?: string | null;
+  translations?: ProductTranslation[];
+  translation?: ProductTranslation | null;
   name?: string;
   slug?: string;
-  shortDescription?: string;
+  shortDescription?: string | null;
+  description?: string | null;
 }
 
 const API_URL = (
-  process.env.NEXT_PUBLIC_API_URL ??
+  process.env.NEXT_PUBLIC_API_URL ||
   "http://localhost:3001/api/v1"
-).replace(/\/$/, "");
+).replace(/\/+$/, "");
 
-export function getApiUrl() {
+export function getApiUrl(): string {
   return API_URL;
-}
-
-export async function fetchProducts(
-  locale: Locale,
-  signal?: AbortSignal,
-): Promise<Product[]> {
-  const response = await fetch(
-    `${API_URL}/products?locale=${locale}`,
-    {
-      method: "GET",
-      credentials: "omit",
-      headers: {
-        Accept: "application/json",
-      },
-      signal,
-    },
-  );
-
-  if (!response.ok) {
-    throw new Error(
-      `Failed to load products (${response.status})`,
-    );
-  }
-
-  const data: unknown = await response.json();
-
-  if (Array.isArray(data)) {
-    return data as Product[];
-  }
-
-  if (
-    typeof data === "object" &&
-    data !== null &&
-    "data" in data &&
-    Array.isArray(data.data)
-  ) {
-    return data.data as Product[];
-  }
-
-  throw new Error("Unexpected products API response");
 }
 
 export function getProductTranslation(
@@ -87,11 +47,11 @@ export function getProductTranslation(
     product.translations?.[0];
 
   return {
-    name: translation?.name ?? product.name ?? "",
-    slug: translation?.slug ?? product.slug ?? "",
+    name: translation?.name || product.name || "",
+    slug: translation?.slug || product.slug || "",
     description:
-      translation?.shortDescription ??
-      product.shortDescription ??
+      translation?.shortDescription ||
+      product.shortDescription ||
       "",
   };
 }
@@ -99,17 +59,59 @@ export function getProductTranslation(
 export function getProductImage(
   product: Product,
 ): string | null {
-  const url = product.coverMedia?.url;
+  const path = product.coverMedia?.url?.trim();
 
-  if (!url) return null;
-
-  if (/^https?:\/\//i.test(url)) {
-    return url;
-  }
+  if (!path) return null;
 
   try {
-    return new URL(url, API_URL).toString();
+    const url = new URL(path, API_URL);
+
+    if (!["http:", "https:"].includes(url.protocol)) {
+      return null;
+    }
+
+    return url.toString();
   } catch {
     return null;
   }
+}
+
+export async function fetchProducts(
+  locale: Locale,
+  signal?: AbortSignal,
+): Promise<Product[]> {
+  const response = await fetch(
+    `${API_URL}/products?locale=${locale}`,
+    {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+      },
+      credentials: "omit",
+      signal,
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Products API returned ${response.status}`,
+    );
+  }
+
+  const payload: unknown = await response.json();
+
+  if (Array.isArray(payload)) {
+    return payload as Product[];
+  }
+
+  if (
+    payload &&
+    typeof payload === "object" &&
+    "data" in payload &&
+    Array.isArray(payload.data)
+  ) {
+    return payload.data as Product[];
+  }
+
+  throw new Error("Unexpected products API response");
 }
