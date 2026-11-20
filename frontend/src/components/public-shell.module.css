@@ -1,0 +1,646 @@
+
+.page {
+  --navy: #061426;
+  --deep: #06111f;
+  --ink: #0a1b30;
+  --blue: #1c3858;
+  --muted: #53647a;
+
+  min-height: 100vh;
+  overflow-x: clip;
+  background: #fff;
+  color: var(--ink);
+}
+
+.container {
+  width: min(1200px, calc(100% - 80px));
+  margin-inline: auto;
+}
+
+/* =========================
+   HEADER
+========================= */
+
+.header {
+  position: relative;
+  z-index: 5;
+  background: var(--navy);
+  color: #fff;
+}
+
+.header::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 100% 0 auto;
+  height: 100px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(6, 20, 38, 0.82) 0%,
+    rgba(6, 20, 38, 0.36) 50%,
+    transparent 100%
+  );
+}
+
+.headerInner {
+  position: relative;
+  z-index: 2;
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.brandIcon {
+  display: block;
+  width: 53px;
+  height: 53px;
+  flex-shrink: 0;
+}
+
+.brandWords {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.brandWords strong {
+  font-size: 32px;
+  font-weight: 850;
+  letter-spacing: -1.5px;
+}
+
+.brandWords small {
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 5px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 32px);
+  margin-left: auto;
+}
+
+.nav a {
+  color: #d7e0eb;
+  font-size: 15px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.nav a:hover,
+.nav a[aria-current="page"] {
+  color: #fff;
+}
+
+.headerButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 43px;
+  padding: 0 18px;
+  border: 1px solid #9bafc6;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 180ms ease;
+}
+
+.headerButton:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* =========================
+   HERO
+========================= */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+
+  background:
+    radial-gradient(
+      ellipse at 95% 50%,
+      rgba(25, 75, 125, 0.42),
+      transparent 60%
+    ),
+    linear-gradient(
+      105deg,
+      #061426 0%,
+      #081b32 45%,
+      #12375f 100%
+    );
+}
+
+/*
+  Hero -> Content
+  Soft white-blue glow ONLY on right.
+*/
+
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  width: 56%;
+  height: 70px;
+  pointer-events: none;
+
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(137, 172, 209, 0.07) 42%,
+    rgba(196, 217, 237, 0.26) 78%,
+    rgba(214, 229, 243, 0.43) 100%
+  );
+
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 40%
+  );
+
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 40%
+  );
+}
+
+.heroContent {
+  position: relative;
+  z-index: 2;
+  padding: 105px 0 115px;
+}
+
+.eyebrow,
+.lightEyebrow {
+  margin: 0 0 20px;
+  color: #a2b8d0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.hero h1 {
+  max-width: 850px;
+  margin: 0;
+  font-size: clamp(38px, 5vw, 68px);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+.heroDescription {
+  max-width: 580px;
+  margin: 26px 0 0;
+  color: #c3d0df;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+/* =========================
+   BUTTONS
+========================= */
+
+.whiteButton,
+.outlineButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: fit-content;
+  min-height: 46px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition:
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.whiteButton {
+  margin-top: 32px;
+  border: 1px solid #fff;
+  background: #fff;
+  color: var(--navy);
+}
+
+.whiteButton:hover {
+  background: #e8eff7;
+  transform: translateY(-2px);
+}
+
+.outlineButton {
+  margin-top: 22px;
+  border: 1px solid #a6bdd6;
+  color: #fff;
+}
+
+.outlineButton:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+/* =========================
+   MARKETS
+========================= */
+
+.marketsBanner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 600px;
+  overflow: hidden;
+  color: #fff;
+
+  background:
+    linear-gradient(
+      90deg,
+      #081426 0%,
+      rgba(8, 20, 38, 0.96) 25%,
+      rgba(8, 20, 38, 0.38) 65%,
+      rgba(8, 20, 38, 0.08) 100%
+    ),
+    url("/images/world-map.png")
+      center center / cover no-repeat,
+    #081426;
+}
+
+/*
+  White content -> Markets
+
+  Thin bright highlight at the top.
+  The bright line gradually disappears
+  into the dark map background.
+*/
+
+.marketsBanner::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 75px;
+  pointer-events: none;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(221, 232, 243, 0.53) 0%,
+    rgba(184, 207, 229, 0.30) 9%,
+    rgba(133, 167, 204, 0.12) 32%,
+    rgba(8, 20, 38, 0) 100%
+  );
+}
+
+/*
+  Markets -> CTA
+
+  The map fades into a dark navy tone
+  matching the top of the port section.
+
+  A taller fade eliminates the abrupt
+  horizontal boundary.
+*/
+
+.marketsBanner::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: 155px;
+  pointer-events: none;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(8, 20, 38, 0) 0%,
+    rgba(8, 20, 38, 0.18) 28%,
+    rgba(8, 20, 38, 0.54) 58%,
+    rgba(8, 20, 38, 0.88) 82%,
+    #081426 100%
+  );
+}
+
+.marketsContent {
+  position: relative;
+  z-index: 2;
+  max-width: 360px;
+  padding: 100px 0;
+}
+
+.marketsContent h2,
+.contactContent h2 {
+  margin: 0 0 22px;
+  font-size: clamp(36px, 4vw, 56px);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.marketsContent > p:not(.lightEyebrow) {
+  max-width: 305px;
+  margin: 0;
+  color: #d1dce8;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+/* =========================
+   CONTACT / PORT CTA
+========================= */
+
+.contactBanner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 420px;
+  overflow: hidden;
+  color: #fff;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(5, 17, 32, 0.95) 0%,
+      rgba(5, 17, 32, 0.70) 40%,
+      rgba(5, 17, 32, 0.12) 100%
+    ),
+    url("/images/port.png")
+      center center / cover no-repeat,
+    #081426;
+}
+
+/*
+  Markets -> Port
+
+  At the top, use the same navy tone
+  as the end of the markets section.
+
+  The port photo becomes visible
+  gradually instead of appearing
+  at a hard horizontal boundary.
+*/
+
+.contactBanner::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 155px;
+  pointer-events: none;
+
+  background: linear-gradient(
+    to bottom,
+    #081426 0%,
+    rgba(8, 20, 38, 0.98) 6%,
+    rgba(8, 20, 38, 0.80) 28%,
+    rgba(8, 20, 38, 0.42) 65%,
+    transparent 100%
+  );
+}
+
+/*
+  Port -> Footer
+
+  The bottom of the port photograph
+  fades all the way to the exact
+  footer background color.
+
+  This removes the visible seam.
+*/
+
+.contactBanner::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: 145px;
+  pointer-events: none;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(6, 17, 31, 0) 0%,
+    rgba(6, 17, 31, 0.24) 28%,
+    rgba(6, 17, 31, 0.65) 61%,
+    rgba(6, 17, 31, 0.92) 84%,
+    #06111f 100%
+  );
+}
+
+.contactContent {
+  position: relative;
+  z-index: 2;
+  padding: 85px 0;
+}
+
+.contactContent .whiteButton {
+  margin-top: 10px;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+.footer {
+  position: relative;
+  background: #06111f;
+  color: #fff;
+}
+
+.footerMain {
+  padding: 60px 0 48px;
+}
+
+.footerMain p {
+  max-width: 360px;
+  margin: 25px 0 0;
+  color: #aebdce;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.footerBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 0 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  color: #92a3b7;
+  font-size: 13px;
+}
+
+.legal {
+  display: flex;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+
+.legal a:hover {
+  color: #fff;
+}
+
+/* =========================
+   TABLET
+========================= */
+
+@media (max-width: 900px) {
+  .container {
+    width: calc(100% - 48px);
+  }
+
+  .headerInner {
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 16px 0;
+  }
+
+  .nav {
+    order: 3;
+    width: 100%;
+    margin: 0;
+    justify-content: center;
+  }
+
+  .marketsBanner {
+    min-height: 520px;
+  }
+
+  .marketsBanner::after,
+  .contactBanner::before {
+    height: 125px;
+  }
+
+  .contactBanner::after {
+    height: 120px;
+  }
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 640px) {
+  .container {
+    width: calc(100% - 36px);
+  }
+
+  .brandIcon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .brandWords strong {
+    font-size: 24px;
+  }
+
+  .brandWords small {
+    font-size: 7px;
+    letter-spacing: 4px;
+  }
+
+  .headerButton {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .nav {
+    justify-content: space-between;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+  }
+
+  .nav a {
+    flex-shrink: 0;
+    font-size: 12px;
+  }
+
+  .header::after {
+    height: 75px;
+  }
+
+  .heroContent {
+    padding: 75px 0 90px;
+  }
+
+  .hero h1 {
+    font-size: clamp(36px, 9vw, 48px);
+  }
+
+  .heroDescription {
+    font-size: 15px;
+  }
+
+  .whiteButton,
+  .outlineButton {
+    font-size: 13px;
+  }
+
+  .marketsBanner {
+    min-height: 480px;
+    background-position: 60% center;
+  }
+
+  .marketsContent {
+    padding: 80px 0;
+  }
+
+  .marketsContent > p:not(.lightEyebrow) {
+    font-size: 15px;
+  }
+
+  .contactBanner {
+    min-height: 360px;
+    background-position: 65% center;
+  }
+
+  .marketsBanner::after,
+  .contactBanner::before {
+    height: 105px;
+  }
+
+  .contactBanner::after {
+    height: 105px;
+  }
+
+  .footerBottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav a,
+  .headerButton,
+  .whiteButton,
+  .outlineButton {
+    transition: none;
+  }
+}
