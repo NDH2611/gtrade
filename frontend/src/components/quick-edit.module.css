@@ -1,0 +1,17 @@
+.launcher{position:fixed;z-index:90;right:20px;bottom:20px;border:1px solid #86aed9;border-radius:999px;padding:12px 20px;background:#082743;color:#fff;font-family:inherit;font-weight:600;font-size:13px;line-height:1.2;box-shadow:0 8px 28px #0004;cursor:pointer}
+.launcher:hover{background:#17456d}
+.backdrop{position:fixed;z-index:200;inset:0;background:#061426b8;display:flex;justify-content:flex-end}
+.panel{box-sizing:border-box;width:min(480px,100%);height:100%;overflow:auto;padding:26px;background:#fff;color:#10243b;box-shadow:-14px 0 40px #0003;font-family:inherit}
+.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:24px}
+.heading div{display:grid;gap:6px}.heading strong{font-size:21px}.heading small{color:#708399}
+.close{border:0;background:transparent;font-size:30px;line-height:1;cursor:pointer;color:#1d334c}
+.selectors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.selectors label,.field{display:grid;gap:7px;font-size:13px;font-weight:650}
+.selectors select,.field input,.field textarea{box-sizing:border-box;min-width:0;width:100%;border:1px solid #cdd8e6;border-radius:6px;background:#fff;color:#10243b;padding:10px 12px;font-family:inherit;font-weight:400;font-size:14px;line-height:1.5}
+.field textarea{resize:vertical}.fields{display:grid;gap:18px;padding-bottom:20px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:16px;border-top:1px solid #dce5ef}
+.actions button{border:1px solid #a6bbd0;border-radius:999px;padding:11px 17px;background:#fff;color:#102e53;font-weight:700;cursor:pointer}
+.actions .publish{background:#102e53;color:#fff;border-color:#102e53}.actions button:disabled{opacity:.5;cursor:not-allowed}
+.actions a{color:#1c5683;font-size:13px}.error,.success{padding:12px;border-radius:6px;font-size:13px;line-height:1.5}.error{color:#a32121;background:#fff0f0}.success{color:#18613b;background:#eef8f1}
+@media(max-width:640px){.launcher{right:12px;bottom:12px}.panel{padding:18px}.selectors{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.launcher{transition:none}}
