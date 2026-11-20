@@ -1,0 +1,25 @@
+
+import type { Metadata } from "next";
+import { Geist } from "next/font/google";
+import "./globals.css";
+
+const geist = Geist({
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "MILA GLOBAL | Your Trusted Partner in Global Trade",
+  description:
+    "MILA GLOBAL connects businesses with global sourcing, supply chain, distribution and trade opportunities.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en">
+      <body className={geist.className}>{children}</body>
+    </html>
+  );
+}

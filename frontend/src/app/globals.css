@@ -1,0 +1,1056 @@
+
+@import "tailwindcss";
+
+:root {
+  --navy: #061426;
+  --navy-deep: #051426;
+  --navy-mid: #1d3a5b;
+  --text: #0a1b30;
+  --muted: #53647a;
+  --white: #ffffff;
+  --surface: #f5f6f8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #7ebcff;
+  outline-offset: 4px;
+}
+
+.container {
+  width: min(calc(100% - 80px), 1200px);
+  margin-inline: auto;
+}
+
+/* =========================================
+   TYPOGRAPHY
+========================================= */
+
+.eyebrow {
+  margin: 0 0 18px;
+  color: #8192a8;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.section-title {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(32px, 3.4vw, 48px);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.section-description {
+  max-width: 520px;
+  margin: 24px 0 28px;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+.site-header {
+  position: relative;
+  z-index: 10;
+  background: var(--navy);
+  color: var(--white);
+  border: 0;
+}
+
+/* Header -> Hero */
+
+.site-header::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 110px;
+  pointer-events: none;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(6, 20, 38, 0.82),
+    rgba(6, 20, 38, 0.38) 48%,
+    transparent
+  );
+}
+
+.header-inner {
+  display: flex;
+  min-height: 88px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--white);
+  flex-shrink: 0;
+}
+
+.brand-icon {
+  display: block;
+  width: 53px;
+  height: 53px;
+  object-fit: contain;
+}
+
+.brand-words {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.brand-words strong {
+  font-size: 32px;
+  font-weight: 850;
+  letter-spacing: -0.045em;
+}
+
+.brand-words > span,
+.brand-words small {
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5em;
+}
+
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.4vw, 36px);
+  margin-left: auto;
+}
+
+.desktop-nav a {
+  color: #d7e0eb;
+  font-size: 16px;
+  transition: color 180ms ease;
+}
+
+.desktop-nav a:hover {
+  color: var(--white);
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.pill-link {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border: 1px solid #9bafc6;
+  border-radius: 999px;
+
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+.pill-link:hover {
+  transform: translateY(-2px);
+}
+
+.pill-link:active {
+  transform: translateY(0);
+}
+
+.pill-outline {
+  background: transparent;
+  color: inherit;
+}
+
+.pill-outline:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.pill-light {
+  border-color: var(--white);
+  background: var(--white);
+  color: var(--navy);
+}
+
+.pill-light:hover {
+  background: #e8eff7;
+}
+
+.arrow {
+  display: inline-block;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* =========================================
+   HERO
+========================================= */
+
+.hero {
+  position: relative;
+  display: flex;
+  min-height: 560px;
+  align-items: flex-start;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      ellipse at 95% 50%,
+      rgba(25, 75, 125, 0.42),
+      transparent 60%
+    ),
+    linear-gradient(
+      105deg,
+      #061426 0%,
+      #081b32 45%,
+      #12375f 100%
+    );
+
+  color: var(--white);
+}
+
+/*
+   Hero -> Services
+
+   Glow appears ONLY on the right-hand side.
+   Left side retains its normal dark background.
+*/
+
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  width: 56%;
+  height: 65px;
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(137, 172, 209, 0.08) 45%,
+      rgba(196, 217, 237, 0.28) 78%,
+      rgba(214, 229, 243, 0.42) 100%
+    );
+
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 18%,
+    #000 40%
+  );
+
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 18%,
+    #000 40%
+  );
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  padding-top: 112px;
+  padding-bottom: 112px;
+}
+
+.hero .eyebrow {
+  color: #9fb5cf;
+}
+
+.hero h1 {
+  max-width: 750px;
+  margin: 0;
+  font-size: clamp(42px, 5vw, 70px);
+  font-weight: 750;
+  line-height: 1.07;
+  letter-spacing: -0.045em;
+}
+
+.hero-description {
+  max-width: 500px;
+  margin: 28px 0 30px;
+  color: #c2cfde;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+/* =========================================
+   SERVICES
+========================================= */
+
+.services {
+  position: relative;
+  background: var(--navy-mid);
+}
+
+.service-band {
+  position: relative;
+  isolation: isolate;
+  height: 240px;
+  overflow: hidden;
+  background: var(--navy-mid);
+}
+
+/*
+   Thin line separating service rows.
+   This covers the entire width.
+*/
+
+.service-band:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  background: rgba(229, 237, 246, 0.82);
+}
+
+/*
+   Dark triangles ONLY on the LEFT panels:
+   Sourcing and Distribution.
+
+   The right panels have NO dark triangles.
+*/
+
+.service-band::before {
+  content: none;
+}
+
+/*
+   Sourcing / Distribution
+
+   Top of white panel ends at 84%.
+   Bottom of white panel ends at 100%.
+
+   The remaining upper-right triangle is dark.
+*/
+
+.service-left::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 54%;
+  pointer-events: none;
+
+  background: var(--navy-deep);
+
+  clip-path: polygon(
+    84% 0,
+    100% 0,
+    100% 100%
+  );
+}
+
+/*
+   Supply Chain / Trade Advisory
+
+   No dark wedge, only navy background
+   and an angled white panel.
+*/
+
+.service-right::before {
+  content: none;
+}
+
+.service-panel {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  width: 54%;
+  height: 100%;
+  align-items: center;
+
+  background: var(--surface);
+  color: #080f19;
+}
+
+/* Sourcing / Distribution */
+
+.service-left .service-panel {
+  clip-path: polygon(
+    0 0,
+    84% 0,
+    100% 100%,
+    0 100%
+  );
+
+  padding:
+    36px
+    max(40px, calc((100vw - 1200px) / 2));
+
+  padding-right: 11%;
+}
+
+/* Supply Chain / Trade Advisory */
+
+.service-right .service-panel {
+  margin-left: auto;
+
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    16% 100%
+  );
+
+  padding:
+    36px
+    max(40px, calc((100vw - 1200px) / 2));
+
+  padding-left: 12%;
+}
+
+.service-copy {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 410px;
+}
+
+.service-copy h2 {
+  margin: 0 0 14px;
+  font-size: 32px;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.service-copy p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* =========================================
+   ABOUT
+========================================= */
+
+.about-section {
+  min-height: 490px;
+  display: flex;
+  align-items: center;
+  background: var(--white);
+}
+
+.about-content {
+  width: 100%;
+  padding-block: 105px;
+}
+
+/* =========================================
+   PRODUCTS
+========================================= */
+
+.products-section {
+  padding: 95px 0 120px;
+  background: var(--white);
+}
+
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 46px;
+}
+
+.text-link,
+.product-link {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.text-link:hover,
+.product-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.product-card {
+  min-width: 0;
+}
+
+.product-visual {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.43;
+  background: #102e53;
+  transition: filter 180ms ease;
+}
+
+.product-visual:hover {
+  filter: brightness(1.12);
+}
+
+.product-card h3 {
+  margin: 22px 0 12px;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.product-card p {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* =========================================
+   MARKETS
+========================================= */
+
+.global-section {
+  position: relative;
+  display: flex;
+  min-height: 580px;
+  align-items: center;
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      90deg,
+      #061426 0%,
+      rgba(6, 20, 38, 0.96) 22%,
+      rgba(6, 20, 38, 0.35) 65%,
+      rgba(6, 20, 38, 0.08) 100%
+    ),
+    url("/images/world-map.png") center center / cover no-repeat,
+    #061426;
+
+  color: var(--white);
+}
+
+/*
+   Products -> Our Markets
+
+   The bright glow is limited to the RIGHT.
+   The left remains dark with no white strip.
+*/
+
+.global-section::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  width: 56%;
+  height: 72px;
+  pointer-events: none;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(205, 224, 243, 0.55) 0%,
+    rgba(139, 177, 213, 0.27) 28%,
+    rgba(60, 105, 152, 0.09) 67%,
+    transparent 100%
+  );
+
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 18%,
+    #000 40%
+  );
+
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 18%,
+    #000 40%
+  );
+}
+
+/* Markets -> Contact */
+
+.global-section::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 95px;
+  pointer-events: none;
+
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(5, 18, 34, 0.9)
+  );
+}
+
+.global-content {
+  position: relative;
+  z-index: 3;
+  padding-block: 95px;
+}
+
+.global-content .eyebrow,
+.contact-content .eyebrow {
+  color: #a2b8d0;
+}
+
+.global-content h2,
+.contact-content h2 {
+  margin: 0;
+  font-size: clamp(38px, 4vw, 56px);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.global-content > p:not(.eyebrow) {
+  max-width: 340px;
+  margin: 28px 0 36px;
+  color: #c3d0df;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+/* =========================================
+   CONTACT
+========================================= */
+
+.contact-banner {
+  position: relative;
+  display: flex;
+  min-height: 370px;
+  align-items: center;
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(5, 17, 32, 0.96) 0%,
+      rgba(5, 17, 32, 0.72) 36%,
+      rgba(5, 17, 32, 0.12) 100%
+    ),
+    url("/images/port.png") center center / cover no-repeat,
+    #061426;
+
+  color: var(--white);
+}
+
+/* Markets -> Contact */
+
+.contact-banner::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 90px;
+  pointer-events: none;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(5, 18, 34, 0.85),
+    transparent
+  );
+}
+
+/* Contact -> Footer */
+
+.contact-banner::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 85px;
+  pointer-events: none;
+
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    #06111f
+  );
+}
+
+.contact-content {
+  position: relative;
+  z-index: 2;
+  padding-block: 75px;
+}
+
+.contact-content .pill-link {
+  margin-top: 35px;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.site-footer {
+  position: relative;
+  background: #06111f;
+  color: var(--white);
+}
+
+.footer-inner {
+  padding-top: 75px;
+}
+
+.footer-main {
+  display: flex;
+  justify-content: space-between;
+  gap: 60px;
+  padding-bottom: 55px;
+}
+
+.footer-main p {
+  max-width: 360px;
+  margin: 25px 0 0;
+  color: #aebdce;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.footer-legal a {
+  color: #c4d0de;
+}
+
+.footer-legal a:hover {
+  color: var(--white);
+}
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  color: #92a3b7;
+  font-size: 14px;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 900px) {
+  .container {
+    width: min(calc(100% - 48px), 1200px);
+  }
+
+  .header-inner {
+    gap: 20px;
+  }
+
+  .desktop-nav {
+    gap: 15px;
+  }
+
+  .desktop-nav a {
+    font-size: 14px;
+  }
+
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .brand-words strong {
+    font-size: 25px;
+  }
+
+  .service-panel {
+    width: 65%;
+  }
+
+  .service-left::before {
+    width: 65%;
+  }
+
+  .service-left .service-panel {
+    padding-left: 24px;
+    padding-right: 12%;
+  }
+
+  .service-right .service-panel {
+    padding-left: 15%;
+    padding-right: 24px;
+  }
+
+  .product-grid {
+    gap: 18px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 640px) {
+  .container {
+    width: min(calc(100% - 36px), 1200px);
+  }
+
+  .header-inner {
+    min-height: 78px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    padding-block: 12px;
+  }
+
+  .desktop-nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 4px 0 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .desktop-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .desktop-nav a {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand-words strong {
+    font-size: 22px;
+  }
+
+  .brand-words > span {
+    font-size: 7px;
+  }
+
+  .pill-link {
+    min-height: 38px;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  .site-header::after {
+    height: 75px;
+  }
+
+  .hero {
+    min-height: 450px;
+  }
+
+  .hero-content {
+    padding-block: 95px;
+  }
+
+  .hero h1 {
+    font-size: clamp(38px, 9vw, 52px);
+  }
+
+  .hero-description {
+    font-size: 16px;
+  }
+
+  /* Services */
+
+  .service-band {
+    height: auto;
+    min-height: 185px;
+  }
+
+  .service-panel {
+    width: 82%;
+    min-height: 185px;
+  }
+
+  .service-left::before {
+    width: 82%;
+  }
+
+  .service-left .service-panel {
+    padding: 28px 19% 28px 18px;
+  }
+
+  .service-right .service-panel {
+    padding: 28px 18px 28px 23%;
+  }
+
+  .service-copy h2 {
+    font-size: 24px;
+  }
+
+  .service-copy p {
+    font-size: 13px;
+  }
+
+  /* About */
+
+  .about-section {
+    min-height: 380px;
+  }
+
+  .about-content {
+    padding-block: 80px;
+  }
+
+  /* Products */
+
+  .products-section {
+    padding: 75px 0 90px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .product-grid {
+    grid-template-columns: 1fr;
+    gap: 42px;
+  }
+
+  .product-visual {
+    aspect-ratio: 1.6;
+  }
+
+  /* Markets */
+
+  .global-section {
+    min-height: 490px;
+
+    background:
+      linear-gradient(
+        90deg,
+        rgba(6, 20, 38, 0.96),
+        rgba(6, 20, 38, 0.5)
+      ),
+      url("/images/world-map.png") 60% center / cover no-repeat,
+      #061426;
+  }
+
+  .global-content {
+    padding-block: 80px;
+  }
+
+  /* Contact */
+
+  .contact-banner {
+    min-height: 340px;
+
+    background:
+      linear-gradient(
+        90deg,
+        rgba(5, 17, 32, 0.94),
+        rgba(5, 17, 32, 0.4)
+      ),
+      url("/images/port.png") 65% center / cover no-repeat,
+      #061426;
+  }
+
+  .global-section::after,
+  .contact-banner::before,
+  .contact-banner::after {
+    height: 55px;
+  }
+
+  /* Footer */
+
+  .footer-main {
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .pill-link,
+  .desktop-nav a,
+  .product-visual {
+    transition: none;
+  }
+}
