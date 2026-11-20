@@ -3,11 +3,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Suspense,
-  useEffect,
-  useState,
-} from "react";
+import { Suspense, useEffect, useState } from "react";
 import {
   useParams,
   useRouter,
@@ -18,6 +14,7 @@ import {
   getApiUrl,
   getProductImage,
   getProductTranslation,
+  getRealProductId,
   type Locale,
   type Product,
   type ProductTranslation,
@@ -162,7 +159,6 @@ function valueToText(value: unknown): string {
     return Object.entries(object)
       .map(([key, item]) => {
         const text = valueToText(item);
-
         return text ? `${key}: ${text}` : "";
       })
       .filter(Boolean)
@@ -225,9 +221,7 @@ function toItems(value: unknown): DetailItem[] {
         label: key,
         value: valueToText(item),
       }))
-      .filter(
-        (item) => item.label || item.value,
-      );
+      .filter((item) => item.label || item.value);
   }
 
   const text = valueToText(value);
@@ -246,16 +240,14 @@ function getDetailTranslation(
       | DetailTranslation[]
       | undefined;
 
-  const translation =
+  return (
     translations?.find(
       (item) => item.locale === locale,
     ) ??
-    (product.translation as
-      | DetailTranslation
-      | null) ??
-    translations?.[0];
-
-  return translation ?? {};
+    (product.translation as DetailTranslation | null) ??
+    translations?.[0] ??
+    product
+  );
 }
 
 function getDetails(
@@ -301,10 +293,8 @@ async function fetchProduct(
   locale: Locale,
   signal: AbortSignal,
 ): Promise<DetailProduct> {
-  const baseUrl = getApiUrl();
-
   const url = new URL(
-    `${baseUrl}/products/slug/${encodeURIComponent(slug)}`,
+    `${getApiUrl()}/products/slug/${encodeURIComponent(slug)}`,
   );
 
   url.searchParams.set("locale", locale);
@@ -391,14 +381,14 @@ function ProductDetailContent() {
             error: "",
           });
         }
-      } catch (err) {
+      } catch (cause) {
         if (!controller.signal.aborted) {
           setState({
             key: requestKey,
             product: null,
             error:
-              err instanceof Error
-                ? err.message
+              cause instanceof Error
+                ? cause.message
                 : "Unknown API error",
           });
         }
@@ -407,9 +397,7 @@ function ProductDetailContent() {
 
     void loadProduct();
 
-    return () => {
-      controller.abort();
-    };
+    return () => controller.abort();
   }, [slug, locale, reload, requestKey]);
 
   function changeLocale(next: Locale) {
@@ -441,6 +429,14 @@ function ProductDetailContent() {
     ? getProductImage(product)
     : null;
 
+  // API trả về ProductTranslation.
+  // Phải lấy productId thật, không dùng ID bản dịch.
+  const contactHref = product
+    ? `/contact?productId=${encodeURIComponent(
+        getRealProductId(product),
+      )}`
+    : "/contact";
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -454,19 +450,13 @@ function ProductDetailContent() {
             >
               <Link href="/">{t.home}</Link>
               <Link href="/about">{t.about}</Link>
-              <Link href="/products">
-                {t.products}
-              </Link>
-              <Link href="/markets">
-                {t.markets}
-              </Link>
-              <Link href="/contact">
-                {t.contact}
-              </Link>
+              <Link href="/products">{t.products}</Link>
+              <Link href="/markets">{t.markets}</Link>
+              <Link href="/contact">{t.contact}</Link>
             </nav>
 
             <Link
-              href="/contact"
+              href={contactHref}
               className={styles.headerButton}
             >
               {t.touch}
@@ -484,12 +474,10 @@ function ProductDetailContent() {
                 {t.eyebrow}
               </p>
 
-              <h1>
-                {details?.name || t.products}
-              </h1>
+              <h1>{details?.name || t.products}</h1>
 
               <Link
-                href={`/products`}
+                href="/products"
                 className={styles.backLink}
               >
                 {t.back}
@@ -510,15 +498,11 @@ function ProductDetailContent() {
               </Link>
 
               <span aria-hidden="true">/</span>
-
-              <Link href="/products">
-                {t.products}
-              </Link>
+              <Link href="/products">{t.products}</Link>
 
               {details?.name && (
                 <>
                   <span aria-hidden="true">/</span>
-
                   <span aria-current="page">
                     {details.name}
                   </span>
@@ -536,9 +520,7 @@ function ProductDetailContent() {
                 }
               >
                 <option value="en">English</option>
-                <option value="vi">
-                  Tiếng Việt
-                </option>
+                <option value="vi">Tiếng Việt</option>
               </select>
             </div>
 
@@ -586,6 +568,7 @@ function ProductDetailContent() {
                       <Image
                         src={image}
                         alt={
+                          product.product?.coverMedia?.alt ||
                           product.coverMedia?.alt ||
                           details.name ||
                           "MILA GLOBAL product"
@@ -597,54 +580,40 @@ function ProductDetailContent() {
                         priority
                       />
                     ) : (
-                      <span
-                        className={styles.placeholder}
-                      >
+                      <span className={styles.placeholder}>
                         {t.noImage}
                       </span>
                     )}
                   </div>
 
                   <div className={styles.overviewText}>
-                    <p
-                      className={styles.sectionEyebrow}
-                    >
+                    <p className={styles.sectionEyebrow}>
                       MILA GLOBAL
                     </p>
 
                     <h2>{details.name}</h2>
 
                     {details.description && (
-                      <p
-                        className={styles.description}
-                      >
+                      <p className={styles.description}>
                         {details.description}
                       </p>
                     )}
 
                     <Link
-                      href="/contact"
+                      href={contactHref}
                       className={styles.contactButton}
                     >
                       {t.inquiryButton}
-                      <span aria-hidden="true">
-                        →
-                      </span>
+                      <span aria-hidden="true">→</span>
                     </Link>
                   </div>
                 </div>
 
                 {details.specifications.length > 0 && (
-                  <section
-                    className={styles.infoSection}
-                  >
+                  <section className={styles.infoSection}>
                     <h2>{t.specifications}</h2>
 
-                    <dl
-                      className={
-                        styles.specifications
-                      }
-                    >
+                    <dl className={styles.specifications}>
                       {details.specifications.map(
                         (item, index) => (
                           <div
@@ -652,10 +621,7 @@ function ProductDetailContent() {
                             key={`${item.label}-${index}`}
                           >
                             <dt>{item.label}</dt>
-
-                            <dd>
-                              {item.value || "—"}
-                            </dd>
+                            <dd>{item.value || "—"}</dd>
                           </div>
                         ),
                       )}
@@ -664,9 +630,7 @@ function ProductDetailContent() {
                 )}
 
                 {details.features.length > 0 && (
-                  <section
-                    className={styles.infoSection}
-                  >
+                  <section className={styles.infoSection}>
                     <h2>{t.features}</h2>
 
                     <div className={styles.infoGrid}>
@@ -677,7 +641,6 @@ function ProductDetailContent() {
                             key={`${item.label}-${index}`}
                           >
                             <h3>{item.label}</h3>
-
                             {item.value && (
                               <p>{item.value}</p>
                             )}
@@ -689,9 +652,7 @@ function ProductDetailContent() {
                 )}
 
                 {details.applications.length > 0 && (
-                  <section
-                    className={styles.infoSection}
-                  >
+                  <section className={styles.infoSection}>
                     <h2>{t.applications}</h2>
 
                     <div className={styles.infoGrid}>
@@ -702,7 +663,6 @@ function ProductDetailContent() {
                             key={`${item.label}-${index}`}
                           >
                             <h3>{item.label}</h3>
-
                             {item.value && (
                               <p>{item.value}</p>
                             )}
@@ -714,24 +674,19 @@ function ProductDetailContent() {
                 )}
 
                 <section className={styles.inquiry}>
-                  <p
-                    className={styles.sectionEyebrow}
-                  >
+                  <p className={styles.sectionEyebrow}>
                     MILA GLOBAL
                   </p>
 
                   <h2>{t.inquiry}</h2>
-
                   <p>{t.inquiryText}</p>
 
                   <Link
-                    href="/contact"
+                    href={contactHref}
                     className={styles.contactButton}
                   >
                     {t.inquiryButton}
-                    <span aria-hidden="true">
-                      →
-                    </span>
+                    <span aria-hidden="true">→</span>
                   </Link>
                 </section>
               </>
@@ -747,8 +702,8 @@ function ProductDetailContent() {
 
             <p>
               MILA Global connects motorcycles and
-              related products with growing
-              international markets.
+              related products with growing international
+              markets.
             </p>
           </div>
 
@@ -761,7 +716,6 @@ function ProductDetailContent() {
               <Link href="/privacy">
                 Privacy Policy
               </Link>
-
               <Link href="/terms">
                 Terms of Service
               </Link>
@@ -778,10 +732,7 @@ export default function ProductDetailPage() {
     <Suspense
       fallback={
         <div className={styles.page}>
-          <div
-            className={styles.message}
-            role="status"
-          >
+          <div className={styles.message} role="status">
             Loading product...
           </div>
         </div>

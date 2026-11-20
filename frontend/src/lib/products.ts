@@ -11,6 +11,16 @@ export interface ProductTranslation {
 
 export interface Product {
   id: string;
+  productId?: string;
+  product?: {
+    id: string;
+    status?: string;
+    featured?: boolean;
+    coverMedia?: {
+      url?: string;
+      alt?: string | null;
+    } | null;
+  } | null;
   status?: string;
   featured?: boolean;
   coverMedia?: {
@@ -33,6 +43,16 @@ const API_URL = (
 
 export function getApiUrl(): string {
   return API_URL;
+}
+
+export function getRealProductId(
+  product: Product,
+): string {
+  return (
+    product.productId ||
+    product.product?.id ||
+    product.id
+  );
 }
 
 export function getProductTranslation(
@@ -59,7 +79,9 @@ export function getProductTranslation(
 export function getProductImage(
   product: Product,
 ): string | null {
-  const path = product.coverMedia?.url?.trim();
+  const path =
+    product.product?.coverMedia?.url ||
+    product.coverMedia?.url;
 
   if (!path) return null;
 
