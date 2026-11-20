@@ -1,3 +1,4 @@
+
 import 'dotenv/config';
 
 import { DataSource } from 'typeorm';
@@ -9,6 +10,7 @@ import { ProductTranslation } from './src/products/entities/product-translation.
 import { News } from './src/news/entities/news.entity.js';
 import { NewsTranslation } from './src/news/entities/news-translation.entity.js';
 import { Lead } from './src/leads/entities/lead.entity.js';
+import { SiteContent } from './src/site-content/entities/site-content.entity.js';
 
 export default new DataSource({
   type: 'postgres',
@@ -22,6 +24,7 @@ export default new DataSource({
     News,
     NewsTranslation,
     Lead,
+    SiteContent,
   ],
 
   migrations: ['src/migrations/*.ts'],
