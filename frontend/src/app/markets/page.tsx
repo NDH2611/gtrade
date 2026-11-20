@@ -17,6 +17,7 @@ import {
 } from "../../lib/site-content";
 
 import styles from "./page.module.css";
+import { useSiteLocale } from "../../lib/site-locale";
 
 function Lines({ value }: { value: string }) {
   return (
@@ -32,7 +33,8 @@ function Lines({ value }: { value: string }) {
 }
 
 export default function MarketsPage() {
-  const sections = usePublishedSections("markets");
+  const [locale] = useSiteLocale();
+  const sections = usePublishedSections("markets", locale);
 
   function field(
     section: string,
@@ -94,7 +96,7 @@ export default function MarketsPage() {
   };
 
   return (
-    <PublicShell active="markets">
+    <PublicShell active="markets" locale={locale}>
       <PageHero
         eyebrow={field(
           "hero",

@@ -16,6 +16,7 @@ import {
 import SiteHistory, {
   type ContentVersion,
 } from "./site-history";
+import MediaPicker from "./media-picker";
 import styles from "./admin.module.css";
 
 type ContentRecord = {
@@ -38,6 +39,10 @@ const pageLinks: Record<EditorPage, string> = {
   home: "/",
   about: "/about",
   markets: "/markets",
+  contact: "/contact",
+  products: "/products",
+  news: "/news",
+  footer: "/",
 };
 
 const longFields = new Set(["description", "title"]);
@@ -454,6 +459,10 @@ export default function SiteEditor({ role }: Props) {
             <option value="home">Home</option>
             <option value="about">About</option>
             <option value="markets">Markets</option>
+            <option value="contact">Contact</option>
+            <option value="products">Products</option>
+            <option value="news">News</option>
+            <option value="footer">Footer (global)</option>
           </select>
         </label>
 
@@ -610,7 +619,15 @@ export default function SiteEditor({ role }: Props) {
                           field}
                       </span>
 
-                      {longFields.has(field) ? (
+                      {field === "backgroundImage" ? (
+                        <MediaPicker
+                          value={editor[field] ?? ""}
+                          onChange={(value) =>
+                            changeField(field, value)
+                          }
+                          disabled={busy}
+                        />
+                      ) : longFields.has(field) ? (
                         <textarea
                           rows={
                             field === "description"

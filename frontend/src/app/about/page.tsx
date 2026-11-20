@@ -17,6 +17,7 @@ import {
 } from "../../lib/site-content";
 
 import styles from "./page.module.css";
+import { useSiteLocale } from "../../lib/site-locale";
 
 const capabilities = [
   {
@@ -55,7 +56,8 @@ function Lines({ value }: { value: string }) {
 }
 
 export default function AboutPage() {
-  const sections = usePublishedSections("about");
+  const [locale] = useSiteLocale();
+  const sections = usePublishedSections("about", locale);
 
   function field(
     section: string,
@@ -117,7 +119,7 @@ export default function AboutPage() {
   };
 
   return (
-    <PublicShell active="about">
+    <PublicShell active="about" locale={locale}>
       <PageHero
         eyebrow={field(
           "hero",

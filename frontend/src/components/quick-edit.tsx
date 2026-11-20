@@ -4,10 +4,12 @@ import { Suspense, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { getApiUrl } from "../lib/products";
 import MediaPicker from "../app/admin/media-picker";
+import { EDITOR_PAGES, getEditorDefaults } from "../lib/site-editor-defaults";
 import styles from "./quick-edit.module.css";
 
 type Locale = "en" | "vi";
-type PageKey = "home" | "about" | "markets";
+type PageKey = "home" | "about" | "markets" | "contact" | "products" | "news";
+type EditPage = PageKey | "footer";
 type Account = { role?: string };
 type Content = Record<string, string>;
 type CMSRecord = {
@@ -19,7 +21,7 @@ type CMSRecord = {
   content?: unknown;
 };
 
-const sections: Record<PageKey, Record<string, string[]>> = {
+const sections: Record<EditPage, Record<string, string[]>> = {
   home: {
     hero: ["eyebrow", "title", "description", "buttonText", "buttonHref", "backgroundImage"],
     sourcing: ["title", "description"],
@@ -44,6 +46,14 @@ const sections: Record<PageKey, Record<string, string[]>> = {
     map: ["eyebrow", "title", "description", "backgroundImage"],
     cta: ["eyebrow", "title", "buttonText", "buttonHref", "backgroundImage"],
   },
+  contact: {
+    hero: ["eyebrow", "title", "description"],
+    introduction: ["eyebrow", "title", "description"],
+    form: ["title", "description"],
+  },
+  products: { hero: ["eyebrow", "title", "description"] },
+  news: { hero: ["eyebrow", "title", "description"] },
+  footer: { main: ["description", "copyright", "privacyText", "termsText"] },
 };
 
 function toContent(input: unknown): Content | null {
@@ -112,10 +122,13 @@ async function api(path: string, method = "GET", content?: Content, signal?: Abo
 function QuickEditContent() {
   const pathname = usePathname();
   const page: PageKey | null = pathname === "/" ? "home" :
-    pathname === "/about" ? "about" : pathname === "/markets" ? "markets" : null;
+    pathname === "/about" ? "about" : pathname === "/markets" ? "markets" :
+    pathname === "/contact" ? "contact" : pathname === "/products" ? "products" :
+    pathname === "/news" ? "news" : null;
   const [role, setRole] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [locale, setLocale] = useState<Locale>("en");
+  const [editPage, setEditPage] = useState<EditPage | null>(null);
   const [section, setSection] = useState("");
   const [values, setValues] = useState<Content>({});
   const [loaded, setLoaded] = useState(false);
@@ -139,7 +152,7 @@ function QuickEditContent() {
 
   useEffect(() => {
     if (!open || !page || !section) return;
-    const activePage = page;
+    const activePage = editPage ?? page;
     const activeSection = section;
     const controller = new AbortController();
 
@@ -154,14 +167,17 @@ function QuickEditContent() {
         if (controller.signal.aborted) return;
         const record = sectionRecord(data, activeSection);
         const current = getExisting(record);
-        if (!current) {
-          throw new Error(
-            "Không đọc được bản Draft/Published của section. Mở Site Editor trong Admin để chỉnh an toàn.",
-          );
-        }
         const allowed = sections[activePage][activeSection];
+        const defaultSection = EDITOR_PAGES[activePage].find(
+          (item) => item.key === activeSection,
+        );
+        const fallback = defaultSection
+          ? getEditorDefaults(defaultSection, locale)
+          : {};
         setValues(Object.fromEntries(
-          Object.entries(current).filter(([key]) => allowed.includes(key)),
+          Object.entries({ ...fallback, ...current }).filter(
+            ([key]) => allowed.includes(key),
+          ),
         ));
         setLoaded(true);
       } catch (cause) {
@@ -175,7 +191,7 @@ function QuickEditContent() {
 
     void loadSection();
     return () => controller.abort();
-  }, [open, page, section, locale]);
+  }, [open, page, editPage, section, locale]);
 
   function selectSection(next: string) {
     setSection(next);
@@ -196,6 +212,7 @@ function QuickEditContent() {
   function close() {
     setOpen(false);
     setSection("");
+    setEditPage(null);
     setLoaded(false);
     setBusy(false);
     setError("");
@@ -203,18 +220,20 @@ function QuickEditContent() {
   }
 
   if (!page || !role) return null;
-  const allowed = section ? sections[page][section] ?? [] : [];
+  const activePage = editPage ?? page;
+  const allowed = section ? sections[activePage][section] ?? [] : [];
   const canPublish = role === "ADMIN" || role === "SUPER_ADMIN";
 
   async function save(publish: boolean) {
     if (!page || !section || busy || !loaded) return;
+    const target = editPage ?? page;
     setBusy(true);
     setError("");
     setMessage("");
     try {
-      await api(`/site-content/admin/${page}/${section}/${locale}`, "PUT", values);
+      await api(`/site-content/admin/${target}/${section}/${locale}`, "PUT", values);
       if (publish) {
-        await api(`/site-content/admin/${page}/${section}/${locale}/publish`, "POST");
+        await api(`/site-content/admin/${target}/${section}/${locale}/publish`, "POST");
         setMessage("Đã Publish. Tải lại trang để xem nội dung mới.");
       } else {
         setMessage("Đã lưu Draft. Nội dung công khai chưa thay đổi.");
@@ -237,14 +256,23 @@ function QuickEditContent() {
         }}>
           <section className={styles.panel} role="dialog" aria-modal="true" aria-label="Quick edit CMS">
             <div className={styles.heading}>
-              <div><strong>Quick Edit · {page}</strong><small>Chỉ hiển thị với Admin / Editor</small></div>
+              <div><strong>Quick Edit · {activePage}</strong><small>Chỉ hiển thị với Admin / Editor</small></div>
               <button type="button" className={styles.close} onClick={close} aria-label="Close editor">×</button>
             </div>
             <div className={styles.selectors}>
+              <label>Page
+                <select value={activePage} disabled={busy} onChange={(e) => {
+                  setEditPage(e.target.value as EditPage);
+                  setSection(""); setLoaded(false); setError(""); setMessage("");
+                }}>
+                  <option value={page}>Current page</option>
+                  <option value="footer">Global footer</option>
+                </select>
+              </label>
               <label>Section
                 <select value={section} onChange={(e) => selectSection(e.target.value)} disabled={busy}>
                   <option value="">Chọn section</option>
-                  {Object.keys(sections[page]).map((key) => <option value={key} key={key}>{key}</option>)}
+                  {Object.keys(sections[activePage]).map((key) => <option value={key} key={key}>{key}</option>)}
                 </select>
               </label>
               <label>Language

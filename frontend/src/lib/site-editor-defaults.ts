@@ -1,5 +1,5 @@
 
-export type EditorPage = "home" | "about" | "markets";
+export type EditorPage = "home" | "about" | "markets" | "contact" | "products" | "news" | "footer";
 export type EditorLocale = "en" | "vi";
 export type EditorContent = Record<string, string>;
 
@@ -212,6 +212,44 @@ export const EDITOR_PAGES: Record<
       },
     },
   ],
+  contact: [
+    { key: "hero", label: "Hero", defaults: {
+      eyebrow: "LET'S WORK TOGETHER",
+      title: "Move Business\nBeyond Borders",
+      description: "Connect with MILA GLOBAL to explore products, sourcing opportunities and long-term business partnerships.",
+    } },
+    { key: "introduction", label: "Contact introduction", defaults: {
+      eyebrow: "CONTACT MILA GLOBAL",
+      title: "Let's start a\nconversation.",
+      description: "Tell us about your business needs and the opportunities you are exploring. Our team can review your inquiry and follow up.",
+    } },
+    { key: "form", label: "Contact form heading", defaults: {
+      title: "Send us a message",
+      description: "Fields marked with * are required.",
+    } },
+  ],
+  products: [
+    { key: "hero", label: "Products hero", defaults: {
+      eyebrow: "OUR PRODUCTS",
+      title: "Products for Growing Markets",
+      description: "Explore motorcycles, components and accessories for international markets.",
+    } },
+  ],
+  news: [
+    { key: "hero", label: "News hero", defaults: {
+      eyebrow: "MILA GLOBAL NEWS",
+      title: "News & Updates",
+      description: "Explore the latest news and updates published by MILA GLOBAL.",
+    } },
+  ],
+  footer: [
+    { key: "main", label: "Global Footer", defaults: {
+      description: "MILA Global connects motorcycles and related products with growing international markets, with a focus on reliable trade and long-term business partnerships.",
+      copyright: "© 2026 MILA Global. All rights reserved.",
+      privacyText: "Privacy Policy",
+      termsText: "Terms of Service",
+    } },
+  ],
 };
 
 export const EDITOR_FIELD_LABELS: Record<string, string> = {
@@ -221,6 +259,9 @@ export const EDITOR_FIELD_LABELS: Record<string, string> = {
   buttonText: "Button text",
   buttonHref: "Button link",
   backgroundImage: "Background image",
+  copyright: "Copyright text",
+  privacyText: "Privacy link label",
+  termsText: "Terms link label",
 };
 
 export function getEditorDefaults(

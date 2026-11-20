@@ -14,6 +14,9 @@ import {
 } from "../../lib/products";
 
 import styles from "./products.module.css";
+import LanguageSwitch from "../../components/language-switch";
+import { cmsText, usePublishedSections } from "../../lib/site-content";
+import { useSiteLocale } from "../../lib/site-locale";
 
 const labels = {
   en: {
@@ -89,7 +92,7 @@ function Brand() {
 }
 
 export default function ProductsPage() {
-  const [locale, setLocale] = useState<Locale>("en");
+  const [locale, setLocale] = useSiteLocale();
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState("");
   const [featuredOnly, setFeaturedOnly] = useState(false);
@@ -98,6 +101,8 @@ export default function ProductsPage() {
   const [reload, setReload] = useState(0);
 
   const t = labels[locale];
+  const cms = usePublishedSections("products", locale);
+  const footerCms = usePublishedSections("footer", locale);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -166,6 +171,7 @@ export default function ProductsPage() {
 
   return (
     <div className={styles.page}>
+      <LanguageSwitch />
       <header className={styles.header}>
         <div className={styles.container}>
           <div className={styles.headerInner}>
@@ -200,12 +206,12 @@ export default function ProductsPage() {
           <div className={styles.container}>
             <div className={styles.heroInner}>
               <p className={styles.eyebrow}>
-                {t.eyebrow}
+                {cmsText(cms, "hero", "eyebrow", t.eyebrow)}
               </p>
 
-              <h1>{t.title}</h1>
+              <h1>{cmsText(cms, "hero", "title", t.title)}</h1>
 
-              <p>{t.intro}</p>
+              <p>{cmsText(cms, "hero", "description", t.intro)}</p>
 
               <Link
                 className={styles.backLink}
@@ -384,24 +390,22 @@ export default function ProductsPage() {
             <Brand />
 
             <p>
-              MILA Global connects motorcycles and
-              related products with growing
-              international markets.
+              {cmsText(footerCms, "main", "description", "MILA Global connects motorcycles and related products with growing international markets.")}
             </p>
           </div>
 
           <div className={styles.footerBottom}>
             <span>
-              © 2026 MILA Global. All rights reserved.
+              {cmsText(footerCms, "main", "copyright", "© 2026 MILA Global. All rights reserved.")}
             </span>
 
             <div>
               <Link href="/privacy">
-                Privacy Policy
+                {cmsText(footerCms, "main", "privacyText", "Privacy Policy")}
               </Link>
 
               <Link href="/terms">
-                Terms of Service
+                {cmsText(footerCms, "main", "termsText", "Terms of Service")}
               </Link>
             </div>
           </div>
