@@ -13,6 +13,7 @@ import {
 import { ProductsService } from './products.service.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
+import { AddProductTranslationDto } from './dto/add-product-translation.dto.js';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
@@ -89,6 +90,19 @@ export class ProductsController {
     return this.productsService.findAdminById(id);
   }
 
+  @Post('admin/:id/translations')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(
+    UserRole.ADMIN,
+    UserRole.SUPER_ADMIN,
+    UserRole.EDITOR,
+  )
+  addTranslation(
+    @Param('id') id: string,
+    @Body() dto: AddProductTranslationDto,
+  ) {
+    return this.productsService.addTranslation(id, dto);
+  }
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(

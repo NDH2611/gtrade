@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -18,6 +19,7 @@ import {
 
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
+import { AddProductTranslationDto } from './dto/add-product-translation.dto.js';
 
 @Injectable()
 export class ProductsService {
@@ -137,6 +139,57 @@ export class ProductsService {
     };
   }
 
+  async addTranslation(
+    id: string,
+    dto: AddProductTranslationDto,
+  ) {
+    await this.dataSource.transaction(async (manager) => {
+      const product = await manager.findOne(Product, {
+        where: { id },
+      });
+
+      if (!product) {
+        throw new NotFoundException('PRODUCT_NOT_FOUND');
+      }
+
+      const existing = await manager.findOne(
+        ProductTranslation,
+        {
+          where: {
+            productId: id,
+            locale: dto.locale,
+          },
+        },
+      );
+
+      if (existing) {
+        throw new ConflictException(
+          'PRODUCT_TRANSLATION_ALREADY_EXISTS',
+        );
+      }
+
+      const translation = manager.create(
+        ProductTranslation,
+        {
+          productId: id,
+          locale: dto.locale,
+          name: dto.name,
+          slug: dto.slug,
+          shortDescription: dto.shortDescription,
+          description: dto.description,
+          specifications: dto.specifications ?? {},
+          applications: dto.applications ?? [],
+          features: dto.features ?? [],
+          seoTitle: dto.seoTitle ?? null,
+          seoDescription: dto.seoDescription ?? null,
+        },
+      );
+
+      await manager.save(translation);
+    });
+
+    return this.findAdminById(id);
+  }
   async create(dto: CreateProductDto) {
     const productId = await this.dataSource.transaction(
       async (manager) => {
