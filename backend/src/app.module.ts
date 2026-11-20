@@ -11,6 +11,7 @@ import { ProductsModule } from './products/products.module.js';
 import { NewsModule } from './news/news.module.js';
 import { LeadsModule } from './leads/leads.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { SiteContentModule } from './site-content/site-content.module.js';
 
 function validateEnvironment(config: Record<string, unknown>) {
   const required = ['DATABASE_URL', 'JWT_SECRET'];
@@ -82,6 +83,7 @@ function validateEnvironment(config: Record<string, unknown>) {
     NewsModule,
     LeadsModule,
     AuthModule,
+    SiteContentModule,
   ],
 })
 export class AppModule {}
