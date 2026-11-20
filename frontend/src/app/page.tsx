@@ -249,7 +249,7 @@ export default function Home() {
             className="desktop-nav"
             aria-label="Main navigation"
           >
-            <Link href="/">{nav[0]}</Link>
+            <Link href="/" aria-current="page">{nav[0]}</Link>
             <Link href="/about">{nav[1]}</Link>
             <Link href="/products">{nav[2]}</Link>
             <Link href="/markets">{nav[3]}</Link>

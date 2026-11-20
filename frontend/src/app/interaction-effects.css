@@ -1,0 +1,77 @@
+/* MILA GLOBAL — subtle interactive feedback (frontend branch)
+   Uses the independent CSS scale property, preserving existing transform
+   animations, layouts and section transitions. */
+
+/* Controls with a visible surface or outline */
+:where(button, input[type="button"], input[type="submit"], a.pill-link,
+  a[class*="Button"], a[class*="button"], a[class*="Pill"], a[class*="pill"]):not(:disabled) {
+  scale: 1;
+  transition-property: scale, box-shadow, filter, text-shadow, background-color, border-color, color;
+  transition-duration: 180ms;
+  transition-timing-function: ease;
+  transform-origin: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(button, input[type="button"], input[type="submit"], a.pill-link,
+    a[class*="Button"], a[class*="button"], a[class*="Pill"], a[class*="pill"]):not(:disabled):hover {
+    scale: 1.045;
+    /* Compact outline glow rather than illumination across the whole box. */
+    box-shadow: 0 0 0 1px rgba(170, 214, 255, .75), 0 0 7px 1px rgba(105, 179, 255, .34);
+  }
+}
+
+:where(button, input[type="button"], input[type="submit"], a.pill-link,
+  a[class*="Button"], a[class*="button"], a[class*="Pill"], a[class*="pill"]):not(:disabled):active {
+  scale: .965;
+  filter: brightness(.76);
+  box-shadow: none;
+}
+
+/* Navigation/text links — glow follows letter shapes only. */
+:where(nav[aria-label="Main navigation"] a, .text-link, .product-link,
+  a[class*="textLink"], a[class*="productLink"]) {
+  display: inline-block;
+  scale: 1;
+  transform-origin: center;
+  transition: scale 180ms ease, text-shadow 180ms ease, color 180ms ease, filter 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(nav[aria-label="Main navigation"] a, .text-link, .product-link,
+    a[class*="textLink"], a[class*="productLink"]):hover {
+    scale: 1.075;
+    text-shadow: 0 0 5px rgba(194, 226, 255, .86), 0 0 10px rgba(114, 190, 255, .43);
+  }
+}
+
+:where(nav[aria-label="Main navigation"] a, .text-link, .product-link,
+  a[class*="textLink"], a[class*="productLink"]):active {
+  scale: .96;
+  filter: brightness(.72);
+  text-shadow: none;
+}
+
+/* The actual page gets a persistent, subtle size/weight accent.
+   This matches both the Home header and the shared PublicShell header. */
+nav[aria-label="Main navigation"] a[aria-current="page"] {
+  font-weight: 800;
+  scale: 1.07;
+  text-shadow: 0 0 4px rgba(180, 219, 255, .3);
+}
+@media (hover: hover) and (pointer: fine) {
+  nav[aria-label="Main navigation"] a[aria-current="page"]:hover { scale: 1.12; }
+  nav[aria-label="Main navigation"] a[aria-current="page"]:active { scale: .97; }
+}
+
+/* Focus remains visible even for keyboard-only navigation. */
+:where(button, a, input[type="button"], input[type="submit"]):focus-visible {
+  outline: 2px solid rgba(125, 198, 255, .95);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(button, a, input[type="button"], input[type="submit"]) {
+    transition-duration: 0.01ms !important;
+  }
+}
