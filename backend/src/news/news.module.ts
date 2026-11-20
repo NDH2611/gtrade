@@ -1,3 +1,4 @@
+import { NewsTranslationsController } from './news-translations.controller.js';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
@@ -13,7 +14,7 @@ import { NewsTranslation } from './entities/news-translation.entity.js';
       NewsTranslation,
     ]),
   ],
-  controllers: [NewsController],
+  controllers: [NewsController, NewsTranslationsController],
   providers: [NewsService],
   exports: [NewsService],
 })

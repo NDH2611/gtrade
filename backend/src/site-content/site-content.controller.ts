@@ -172,7 +172,7 @@ export class SiteContentController {
     locale: SiteLocale = SiteLocale.EN,
   ) {
     if (
-      !["home", "about", "markets"].includes(
+      !["home", "about", "markets", "contact", "products", "news", "footer"].includes(
         pageKey,
       )
     ) {

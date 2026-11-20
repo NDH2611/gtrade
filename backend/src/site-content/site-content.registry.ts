@@ -76,6 +76,20 @@ export const SITE_SECTIONS = {
       "backgroundImage",
     ],
   },
+  contact: {
+    hero: ["eyebrow", "title", "description"],
+    introduction: ["eyebrow", "title", "description"],
+    form: ["title", "description"],
+  },
+  products: {
+    hero: ["eyebrow", "title", "description"],
+  },
+  news: {
+    hero: ["eyebrow", "title", "description"],
+  },
+  footer: {
+    main: ["description", "copyright", "privacyText", "termsText"],
+  },
 } as const;
 
 export type SitePageKey = keyof typeof SITE_SECTIONS;
