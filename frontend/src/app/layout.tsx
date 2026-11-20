@@ -1,3 +1,4 @@
+import CmsBackgrounds from "../components/cms-backgrounds";
 import QuickEdit from "../components/quick-edit";
 
 import type { Metadata } from "next";
@@ -23,6 +24,7 @@ export default function RootLayout({
       <body className={geist.className}>
         {children}
         <QuickEdit />
+          <CmsBackgrounds />
         </body>
     </html>
   );

@@ -577,7 +577,7 @@ button:focus-visible {
       rgba(6, 20, 38, 0.35) 65%,
       rgba(6, 20, 38, 0.08) 100%
     ),
-    url("/images/world-map.png") center center / cover no-repeat,
+    var(--mila-home-markets-image, url("/images/world-map.png")) center center / cover no-repeat,
     #061426;
 
   color: var(--white);
@@ -688,7 +688,7 @@ button:focus-visible {
       rgba(5, 17, 32, 0.72) 36%,
       rgba(5, 17, 32, 0.12) 100%
     ),
-    url("/images/port.png") center center / cover no-repeat,
+    var(--mila-home-cta-image, url("/images/port.png")) center center / cover no-repeat,
     #061426;
 
   color: var(--white);
@@ -997,7 +997,7 @@ button:focus-visible {
         rgba(6, 20, 38, 0.96),
         rgba(6, 20, 38, 0.5)
       ),
-      url("/images/world-map.png") 60% center / cover no-repeat,
+      var(--mila-home-markets-image, url("/images/world-map.png")) 60% center / cover no-repeat,
       #061426;
   }
 
@@ -1016,7 +1016,7 @@ button:focus-visible {
         rgba(5, 17, 32, 0.94),
         rgba(5, 17, 32, 0.4)
       ),
-      url("/images/port.png") 65% center / cover no-repeat,
+      var(--mila-home-cta-image, url("/images/port.png")) 65% center / cover no-repeat,
       #061426;
   }
 
@@ -1053,4 +1053,12 @@ button:focus-visible {
   .product-visual {
     transition: none;
   }
+}
+
+/* CMS hero image: applies only when a published image exists. */
+html[data-mila-cms-hero="true"] .hero {
+  background:
+    linear-gradient(110deg, rgba(7, 20, 38, .94), rgba(7, 20, 38, .68) 46%, rgba(18, 59, 101, .26)),
+    var(--mila-home-hero-image) center center / cover no-repeat,
+    #071426;
 }
