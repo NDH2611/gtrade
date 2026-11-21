@@ -1,21 +1,30 @@
-/* MILA GLOBAL — Content alignment only.
-   Loaded after mila-logo-grid.css. Does not modify section shape, backgrounds,
-   transitions, hover interactions, or mobile layout. */
+/* MILA GLOBAL — precise Home grid correction.
+   Align About COPY and Products HEADING with the SAME left edge as
+   the existing .container and product cards (grid line 1).
+   No changes to widths, section heights, slanted bands, backgrounds,
+   transitions, or hover/active interactions. */
+
 @media (min-width: 1100px) {
-  /* One shared 12-column line for Home/About and Products heading. */
+  /* Previous patch put these on grid line 2: restore line 1. */
   .about-section .about-content > :is(.eyebrow, .section-title, .section-description, a) {
-    grid-column: 2 / span 5;
+    grid-column: 1 / span 6;
     justify-self: start;
     min-width: 0;
   }
 
+  /* Header text starts exactly where the three product cards start. */
   .products-section .section-heading > :first-child {
-    grid-column: 2 / span 7;
+    grid-column: 1 / span 9;
     min-width: 0;
+    justify-self: start;
   }
 
+  /* Preserve View all products on the right. */
   .products-section .section-heading > :last-child {
     grid-column: 10 / -1;
     justify-self: end;
+    min-width: 0;
   }
 }
+
+/* Do not add new tablet/mobile rules: existing responsive CSS remains intact. */
