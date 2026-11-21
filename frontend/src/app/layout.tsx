@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import "./mila-logo-grid.css";
+import "./column-alignment-fix.css";
 import "./interaction-effects.css";
 
 const geist = Geist({

@@ -1,0 +1,21 @@
+/* MILA GLOBAL — Content alignment only.
+   Loaded after mila-logo-grid.css. Does not modify section shape, backgrounds,
+   transitions, hover interactions, or mobile layout. */
+@media (min-width: 1100px) {
+  /* One shared 12-column line for Home/About and Products heading. */
+  .about-section .about-content > :is(.eyebrow, .section-title, .section-description, a) {
+    grid-column: 2 / span 5;
+    justify-self: start;
+    min-width: 0;
+  }
+
+  .products-section .section-heading > :first-child {
+    grid-column: 2 / span 7;
+    min-width: 0;
+  }
+
+  .products-section .section-heading > :last-child {
+    grid-column: 10 / -1;
+    justify-self: end;
+  }
+}
