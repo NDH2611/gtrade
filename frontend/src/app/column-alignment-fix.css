@@ -1,22 +1,85 @@
-/* MILA GLOBAL – About container alignment only.
-   The original .about-content { width: 100% } overrides .container's
-   centered max-width and moves the About copy left of Products.
-   Restore the exact same container width at each breakpoint.
-   Do not move individual text elements or modify section geometry. */
+/* MILA GLOBAL — Single shared content track (Home only).
+   This file replaces earlier alignment experiments; do not stack another patch.
+   No background, diagonal geometry, section height, animation or transition changes.
 
-.about-section > .container.about-content {
+   At >= 901px: shared left edge = max(40px, (viewport - 1200px)/2).
+   At <= 900px: 24px; <= 640px: 18px.
+   These are precisely the gutters of the existing .container and
+   .service-left .service-panel in globals.css. */
+
+/* Prevent .about-content { width:100% } from overriding its .container. */
+.about-section > .container.about-content,
+.products-section > .container {
+  box-sizing: border-box;
   width: min(calc(100% - 80px), 1200px);
-  margin-inline: auto;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+@media (min-width: 1100px) {
+  /* Keep the original 12-column layout, but force both texts to line 1.
+     The Services geometry is deliberately left untouched. */
+  .about-section > .container.about-content > * {
+    grid-column: 1 / span 6;
+    justify-self: start;
+    min-width: 0;
+  }
+
+  .products-section > .container > .section-heading > :first-child {
+    grid-column: 1 / span 9;
+    justify-self: start;
+    min-width: 0;
+  }
+  .products-section > .container > .section-heading > :last-child {
+    grid-column: 10 / -1;
+    justify-self: end;
+    min-width: 0;
+  }
+
+  /* Heading and cards share the very same container track. */
+  .products-section > .container > .section-heading,
+  .products-section > .container > .product-grid {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+    min-width: 0;
+  }
 }
 
 @media (max-width: 900px) {
-  .about-section > .container.about-content {
+  .about-section > .container.about-content,
+  .products-section > .container {
     width: min(calc(100% - 48px), 1200px);
   }
 }
 
 @media (max-width: 640px) {
-  .about-section > .container.about-content {
+  .about-section > .container.about-content,
+  .products-section > .container {
     width: min(calc(100% - 36px), 1200px);
   }
 }
+
+/* MILA SERVICES LEFT ALIGN — START */
+/* Use the same visible content width as .container, not 100vw.
+   100cqw measures .services excluding the browser's vertical scrollbar.
+   This is the actual cause of the few-pixel discrepancy at wide screens. */
+@media (min-width: 1100px) {
+  .services {
+    container-type: inline-size;
+  }
+
+  .services .service-left .service-panel {
+    padding-left: max(40px, calc((100cqw - 1200px) / 2));
+  }
+
+  .services .service-left .service-panel .service-copy {
+    margin-left: 0;
+    padding-left: 0;
+    translate: none;
+  }
+}
+/* MILA SERVICES LEFT ALIGN — END */
