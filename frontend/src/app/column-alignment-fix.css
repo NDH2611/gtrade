@@ -1,30 +1,22 @@
-/* MILA GLOBAL — precise Home grid correction.
-   Align About COPY and Products HEADING with the SAME left edge as
-   the existing .container and product cards (grid line 1).
-   No changes to widths, section heights, slanted bands, backgrounds,
-   transitions, or hover/active interactions. */
+/* MILA GLOBAL – About container alignment only.
+   The original .about-content { width: 100% } overrides .container's
+   centered max-width and moves the About copy left of Products.
+   Restore the exact same container width at each breakpoint.
+   Do not move individual text elements or modify section geometry. */
 
-@media (min-width: 1100px) {
-  /* Previous patch put these on grid line 2: restore line 1. */
-  .about-section .about-content > :is(.eyebrow, .section-title, .section-description, a) {
-    grid-column: 1 / span 6;
-    justify-self: start;
-    min-width: 0;
-  }
+.about-section > .container.about-content {
+  width: min(calc(100% - 80px), 1200px);
+  margin-inline: auto;
+}
 
-  /* Header text starts exactly where the three product cards start. */
-  .products-section .section-heading > :first-child {
-    grid-column: 1 / span 9;
-    min-width: 0;
-    justify-self: start;
-  }
-
-  /* Preserve View all products on the right. */
-  .products-section .section-heading > :last-child {
-    grid-column: 10 / -1;
-    justify-self: end;
-    min-width: 0;
+@media (max-width: 900px) {
+  .about-section > .container.about-content {
+    width: min(calc(100% - 48px), 1200px);
   }
 }
 
-/* Do not add new tablet/mobile rules: existing responsive CSS remains intact. */
+@media (max-width: 640px) {
+  .about-section > .container.about-content {
+    width: min(calc(100% - 36px), 1200px);
+  }
+}
