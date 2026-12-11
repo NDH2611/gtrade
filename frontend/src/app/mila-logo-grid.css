@@ -1,0 +1,142 @@
+/* MILA GLOBAL — logo + alignment only.
+   No background, section height, clip-path, animation or transition changes.
+   Desktop alignment follows a shared 12-column content grid.
+*/
+
+/* Replace old split-icon/text logo visually with the supplied MILA mark.
+   Keep original Link and aria-label intact for navigation/accessibility.
+   Applies to Header/Footer and individual public page headers. */
+a[aria-label="MILA GLOBAL Home"] {
+  display: inline-block;
+  flex: 0 0 178px;
+  width: 178px;
+  min-width: 178px;
+  height: 50px;
+  min-height: 50px;
+  background-image: url("/images/mila-logo-white.png");
+  background-repeat: no-repeat;
+  background-position: center left;
+  background-size: contain;
+  vertical-align: middle;
+}
+a[aria-label="MILA GLOBAL Home"] > * {
+  display: none !important;
+}
+
+/* Shared gutters on the existing public content containers only.
+   Keep all established section wrappers, dark/cream panels and fades. */
+@media (min-width: 1100px) {
+  :root { --mila-grid-gap: 24px; }
+
+  /* Main home navbar: logo / links / CTA line up by columns. */
+  .site-header .header-inner {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--mila-grid-gap);
+    align-items: center;
+  }
+  .site-header .header-inner > .brand {
+    grid-column: 1 / span 3;
+    justify-self: start;
+  }
+  .site-header .header-inner > .desktop-nav {
+    grid-column: 4 / span 7;
+    margin-left: 0;
+    justify-self: end;
+  }
+  .site-header .header-inner > .pill-link {
+    grid-column: 11 / -1;
+    justify-self: end;
+  }
+
+  /* Home hero copy starts at the same first grid line as navbar/about. */
+  .hero .hero-content {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--mila-grid-gap);
+    justify-content: start;
+    align-content: center;
+  }
+  .hero .hero-content > * {
+    grid-column: 1 / span 7;
+    justify-self: start;
+    min-width: 0;
+  }
+
+  /* About copy remains left, using consistent column boundaries. */
+  .about-section .about-content {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--mila-grid-gap);
+    align-content: center;
+  }
+  .about-section .about-content > * {
+    grid-column: 1 / span 6;
+    justify-self: start;
+    min-width: 0;
+  }
+
+  /* Products: 3 equal cards, each occupying exactly 4 grid columns. */
+  .products-section .section-heading {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--mila-grid-gap);
+    align-items: end;
+  }
+  .products-section .section-heading > :first-child { grid-column: 1 / span 9; }
+  .products-section .section-heading > :last-child {
+    grid-column: 10 / -1;
+    justify-self: end;
+  }
+  .products-section .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--mila-grid-gap);
+  }
+
+  /* PublicShell used on About, Markets, News, Favorites and legal pages.
+     CSS Modules class names include the original class-name fragment. */
+  [class*="public-shell"][class*="headerInner"] {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--mila-grid-gap);
+    align-items: center;
+  }
+  [class*="public-shell"][class*="headerInner"] > a[aria-label="MILA GLOBAL Home"] {
+    grid-column: 1 / span 3;
+    justify-self: start;
+  }
+  [class*="public-shell"][class*="headerInner"] > nav {
+    grid-column: 4 / span 7;
+    margin-left: 0;
+    justify-self: end;
+  }
+  [class*="public-shell"][class*="headerInner"] > a:last-child:not([aria-label="MILA GLOBAL Home"]) {
+    grid-column: 11 / -1;
+    justify-self: end;
+  }
+
+  /* Keep inner page hero text visually aligned to the page's first columns. */
+  [class*="public-shell"][class*="heroContent"] > :is(h1, p, a) {
+    max-width: min(100%, 680px);
+  }
+}
+
+/* On smaller screens retain the existing fluid/flex/mobile layout. */
+@media (max-width: 1099px) {
+  a[aria-label="MILA GLOBAL Home"] {
+    flex-basis: 146px;
+    width: 146px;
+    min-width: 146px;
+    height: 42px;
+    min-height: 42px;
+  }
+}
+@media (max-width: 640px) {
+  a[aria-label="MILA GLOBAL Home"] {
+    flex-basis: 124px;
+    width: 124px;
+    min-width: 124px;
+    height: 36px;
+    min-height: 36px;
+  }
+}

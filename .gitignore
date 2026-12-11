@@ -40,3 +40,9 @@ release-qa-backup-*/
 # Local QA artifacts
 mila-cms-source.zip
 mila-final-qa-results.csv
+
+# Temporary CSS alignment backups
+mila-about-align-backup-*/
+services-align-backup-*/
+services-gutter-backup-*/
+services-nudge-backup-*/
