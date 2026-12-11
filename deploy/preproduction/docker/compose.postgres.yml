@@ -1,0 +1,20 @@
+# Optional local-only PostgreSQL sandbox. NEVER point existing production apps here without review.
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mila_sandbox
+      POSTGRES_PASSWORD: ${MILA_DB_PASSWORD:?Set MILA_DB_PASSWORD in .env}
+      POSTGRES_DB: mila_sandbox
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - mila_sandbox_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mila_sandbox -d mila_sandbox"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+volumes:
+  mila_sandbox_postgres_data:

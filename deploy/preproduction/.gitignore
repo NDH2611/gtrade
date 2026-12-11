@@ -1,0 +1,5 @@
+# Never commit test secrets, database dumps, or runtime logs
+.env
+*.log
+*.dump
+*.backup
